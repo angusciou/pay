@@ -43,6 +43,7 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
   <button id="h-install" onclick="installApp()" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-2 py-1 rounded-lg font-bold shadow-sm"><i class="fa-solid fa-download mr-1"></i>安裝</button>
   <div id="h-btns" class="hidden items-center gap-1.5 flex-shrink-0 text-xs">
     <button onclick="goHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg border border-slate-200 font-bold"><i class="fa-solid fa-house text-amber-600 mr-1"></i>首頁</button>
+    <button onclick="friendsModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-1.5 rounded-lg border border-slate-200" title="好友名單"><i class="fa-solid fa-user-group text-violet-600"></i></button>
     <button onclick="acctModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-1.5 rounded-lg border border-slate-200 relative" title="帳號"><i class="fa-solid fa-user-circle text-emerald-600"></i><span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500"></span></button>
   </div>
   </div>
@@ -71,7 +72,7 @@ const customCats = () => (L && Array.isArray(L.custom_categories)) ? L.custom_ca
 const allCats = () => [...Object.keys(CATS), ...customCats()];
 const catLabel = k => CATS[k] || (/^\p{Extended_Pictographic}/u.test(k) ? k : '🏷️ ' + k);
 const EB = 'btn bg-emerald-600', PB = 'btn bg-pink-600';
-let sb, user, collab = [], ledgers = [], L = null, ex = [], sh = [], cf = [], lk = [], tab = 'ex', fd = 'ALL', fcat = 'ALL', fp = 'ALL', sf = 'all', chart, ch, urls = {};
+let sb, user, collab = [], ledgers = [], L = null, ex = [], sh = [], cf = [], lk = [], friends = [], tab = 'ex', fd = 'ALL', fcat = 'ALL', fp = 'ALL', sf = 'all', chart, ch, urls = {};
 
 /* ---------- 工具 ---------- */
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -83,6 +84,10 @@ const nick = () => (user.user_metadata && user.user_metadata.nickname) || user.e
 const isOwner = () => L && L.owner_id === user.id;
 const links = () => L.member_links || {};
 const multi = () => collab.length > 1;                       // 有共編者才管控身分
+const dn = n => {                                          // 顯示用：優先顯示「你自己」替這位共編者取的好友暱稱，否則用帳本裡的名稱（資料與比對一律仍用原名）
+  const uid = links()[n], c = uid && collab.find(u => u.user_id === uid), f = c && friends.find(x => x.email === String(c.email).toLowerCase() && String(x.nickname || '').trim());
+  return f ? f.nickname.trim() : n;
+};
 const canConfirm = n => !multi() || links()[n] === user.id;
 const fdt = t => new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = 'fixed top-3 left-1/2 -translate-x-1/2 z-[60] text-xs px-3 py-2 rounded-lg text-white shadow-lg ' + (bad ? 'bg-red-500' : 'bg-emerald-600'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.add('hidden'), 2600); }
@@ -114,7 +119,7 @@ async function init() {
   sb = supabase.createClient(c.url, c.key);
   const { data } = await sb.auth.getSession();
   user = data.session && data.session.user;
-  sb.auth.onAuthStateChange((_e, s) => { const u = s && s.user; if ((u && u.id) !== (user && user.id)) { user = u; user ? loadLedgers() : (applyUI(), viewAuth()); } });
+  sb.auth.onAuthStateChange((_e, s) => { const u = s && s.user; if ((u && u.id) !== (user && user.id)) { user = u; friends = []; user ? loadLedgers() : (applyUI(), viewAuth()); } });
   user ? loadLedgers() : (applyUI(), viewAuth());
 }
 function viewConfig() {
@@ -167,13 +172,62 @@ function viewHome() {
 }
 function newLedgerModal() {
   openModal('新增帳本', `<form class="space-y-2.5" onsubmit="newLedger(event)"><div><label class="lbl">帳本名稱</label><input name="t" class="in" placeholder="例: 京都旅行 / 家用 / 室友" required></div>
-  <div><label class="lbl">預算 (TWD)</label><input name="b" type="number" min="0" class="in" placeholder="留空 = 無預算"></div><button class="${EB}">建立帳本</button></form>`, 'circle-plus');
+  <div><label class="lbl">預算 (TWD)</label><input name="b" type="number" min="0" class="in" placeholder="留空 = 無預算"></div>${friendPicker([])}<button class="${EB}">建立帳本</button></form>`, 'circle-plus');
 }
 async function newLedger(e) {
   e.preventDefault(); const f = new FormData(e.target);
   const { data, error } = await sb.from('ledgers').insert({ title: f.get('t').trim(), budget: +f.get('b') || 0, members: [nick()], member_links: { [nick()]: user.id } }).select().single();
   if (error) return toast(error.message, 1);
+  const picked = f.getAll('fe'); if (picked.length) { const r = await inviteFriends(data, picked); Object.assign(data, r.row); toast(r.msg, r.bad); }
   closeModal(); ledgers.unshift(data); openLedger(data.id);
+}
+
+/* ---------- 好友名單（存在個人資料，跨裝置同步） ---------- */
+async function saveFriends(list) {
+  const { data, error } = await sb.from('profiles').update({ friends: list }).eq('id', user.id).select('id');
+  if (error || !data || !data.length) { toast(error ? error.message : '找不到個人資料', 1); return false; }
+  friends = list; return true;
+}
+function friendsModal() {
+  openModal('好友名單', `<p class="text-[10px] text-slate-500 mb-2">先加入常一起記帳的夥伴（對方需先註冊），之後建立帳本或邀請共編時可以直接勾選，不用每次輸入 Email。暱稱只有你自己看得到。</p>
+  <form class="grid grid-cols-2 gap-1.5 mb-3 bg-violet-50 border border-violet-200 rounded-xl p-2" onsubmit="addFriend(event)"><input name="e" type="email" required class="in" placeholder="Email"><input name="n" maxlength="20" class="in" placeholder="暱稱 (選填)"><button class="btn bg-violet-600 col-span-2">＋ 加入好友</button></form>
+  <div class="space-y-1.5">${friends.map((f, i) => `<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg p-2"><div class="min-w-0"><p class="font-bold text-slate-800 truncate">${esc(f.nickname || f.email)}</p>${f.nickname ? `<p class="text-[9px] text-slate-400 truncate">${esc(f.email)}</p>` : ''}</div><div class="flex items-center gap-2 flex-shrink-0 text-slate-400"><button onclick="renameFriend(${i})" title="改暱稱"><i class="fa-solid fa-pen"></i></button><button onclick="delFriend(${i})" class="hover:text-red-500" title="刪除"><i class="fa-solid fa-trash-can"></i></button></div></div>`).join('') || '<p class="text-[11px] text-slate-400 text-center py-4">尚未加入任何好友</p>'}</div>`, 'user-group');
+}
+async function addFriend(ev) {
+  ev.preventDefault(); const f = new FormData(ev.target), email = String(f.get('e')).trim().toLowerCase(), nickname = String(f.get('n') || '').trim();
+  if (!email) return toast('請輸入好友的 Email', 1);
+  if (email === user.email.toLowerCase()) return toast('不能加自己為好友', 1);
+  if (friends.some(x => x.email === email)) return toast('此帳號已在好友名單中', 1);
+  if (await saveFriends([...friends, { email, nickname }])) { toast('已加入好友'); friendsModal(); if (L) render(); }
+}
+async function delFriend(i) { if (!confirm('從好友名單移除？不會影響已經共編的帳本。')) return; if (await saveFriends(friends.filter((_, j) => j !== i))) { friendsModal(); if (L) render(); } }
+async function renameFriend(i) {
+  const n = prompt('這位好友的暱稱（只有你看得到，留空＝不設暱稱）', friends[i].nickname || ''); if (n === null) return;
+  if (await saveFriends(friends.map((f, j) => j === i ? { ...f, nickname: n.trim().slice(0, 20) } : f))) { friendsModal(); if (L) render(); }
+}
+const friendPicker = skip => {                   // 勾選好友邀請共編；skip＝已經是共編者的 Email
+  const list = friends.filter(f => !skip.includes(f.email)); if (!list.length) return '';
+  return `<div><label class="lbl">邀請好友共編 <span class="font-normal text-slate-400">(選填)</span></label><div class="space-y-1 bg-slate-50 border border-slate-200 rounded-lg p-1.5">${list.map(f => `<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="fe" value="${esc(f.email)}" class="w-4 h-4 accent-sky-600"><span class="flex-1 truncate font-bold">${esc(f.nickname || f.email)}</span><span class="text-[9px] text-slate-400 truncate max-w-[110px]">${esc(f.email)}</span></label>`).join('')}</div></div>`;
+};
+async function inviteFriends(ledger, emails) {   // 邀請好友為共編者，並以好友暱稱加入成員、對應其帳號；回傳 { row: 要合併回帳本的欄位, msg, bad }
+  const fail = []; let ok = 0;
+  for (const email of emails) { const { error } = await sb.rpc('add_collaborator', { lid: ledger.id, mail: email }); if (error) fail.push(`${email}：${error.message}`); else ok++; }
+  let row = {};
+  if (ok) {
+    const { data: cs } = await sb.rpc('ledger_collaborators', { lid: ledger.id });
+    let members = [...ledger.members], l = { ...(ledger.member_links || {}) };
+    emails.forEach(email => {
+      const c = (cs || []).find(u => String(u.email).toLowerCase() === email); if (!c || Object.values(l).includes(c.user_id)) return;
+      const f = friends.find(x => x.email === email), name = String((f && f.nickname) || c.nickname || email.split('@')[0]).trim().slice(0, 20);
+      if (!members.includes(name)) members.push(name); if (!l[name]) l[name] = c.user_id;
+    });
+    const { data } = await sb.from('ledgers').update({ members, member_links: l }).eq('id', ledger.id).select().single(); if (data) row = data;
+  }
+  return { row, msg: fail.length ? `已邀請 ${ok} 位；失敗：${fail.join('；')}` : `已邀請 ${ok} 位好友共編`, bad: fail.length ? 1 : 0 };
+}
+async function inviteChecked(ev) {
+  ev.preventDefault(); const picked = new FormData(ev.target).getAll('fe'); if (!picked.length) return toast('請先勾選好友', 1);
+  const r = await inviteFriends(L, picked); toast(r.msg, r.bad); load();
 }
 async function openLedger(id) {
   L = ledgers.find(l => l.id === id); tab = 'ex'; fd = fcat = fp = 'ALL'; sf = 'all'; urls = {};
@@ -221,7 +275,7 @@ function viewEx() {
   viewSt() +
   `<div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2"><h4 class="text-xs font-bold text-slate-700">分類支出佔比</h4><div class="relative h-64 w-full flex items-center justify-center"><canvas id="pie"></canvas></div><div id="bars" class="space-y-1.5 text-[11px] pt-2"></div></div>
   <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"><h4 class="text-xs font-bold text-slate-700 mb-2">支出明細紀錄 (點選項目可修改)</h4><div class="space-y-1.5 max-h-72 overflow-y-auto">${list.map(e => `<div onclick="expForm('${e.id}')" class="bg-slate-50 p-2 rounded-lg border border-slate-200 flex items-center justify-between text-[11px] cursor-pointer hover:border-emerald-400 transition">
-    <div class="flex items-center gap-2 min-w-0">${thumb(e)}<div class="min-w-0"><span class="font-bold text-slate-800">${esc(e.title)}</span><p class="text-[9px] text-slate-400">${e.spent_on} | 付款: ${esc(e.payer)} | 模式: ${MODE_SHORT[e.split_mode]}</p><p class="text-[9px] text-slate-500 truncate">${payTag(e)}</p></div></div>
+    <div class="flex items-center gap-2 min-w-0">${thumb(e)}<div class="min-w-0"><span class="font-bold text-slate-800">${esc(e.title)}</span><p class="text-[9px] text-slate-400">${e.spent_on} | 付款: ${esc(dn(e.payer))} | 模式: ${MODE_SHORT[e.split_mode]}</p><p class="text-[9px] text-slate-500 truncate">${payTag(e)}</p></div></div>
     <div class="flex items-center gap-1.5 flex-shrink-0" onclick="event.stopPropagation()"><span class="font-bold text-emerald-600">${fmt(e.amount, e.currency)}</span>
     <button onclick="expForm('${e.id}')" class="text-slate-400 hover:text-emerald-600 p-1" title="編輯花費"><i class="fa-solid fa-pen"></i></button><button onclick="delExp('${e.id}')" class="text-slate-300 hover:text-red-500 p-1" title="刪除花費"><i class="fa-solid fa-xmark"></i></button></div></div>`).join('') || '<p class="text-[11px] text-slate-400 text-center py-3">無記帳紀錄</p>'}</div></div>`;
 }
@@ -270,9 +324,9 @@ function drawChart() {
   } catch (e) { console.error(e); }
   $('#bars').innerHTML = keys.map((k, i) => { const r = Math.round(by[k] / tot * 100), p = Math.max(r, by[k] > 0 ? 1 : 0), col = COLORS[i % COLORS.length]; return `<div class="space-y-1"><div class="flex justify-between text-[11px] font-bold text-slate-700"><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${col}"></span>${esc(catLabel(k))}</span><span>${fmt(by[k], c)} (${r === 0 && by[k] > 0 ? '<1' : p}%)</span></div><div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${p}%;background:${col}"></div></div></div>`; }).join('') + (dc() === 'SPLIT' ? '<p class="text-[10px] text-slate-400">圖表以台幣換算，僅供參考。</p>' : '');
 }
-function partsBox(parts) { return `<div class="flex flex-wrap gap-x-4 gap-y-1.5">${L.members.map(m => `<label class="flex items-center gap-1"><input type="checkbox" name="p" value="${esc(m)}" ${parts.includes(m) ? 'checked' : ''} class="w-4 h-4 accent-emerald-600">${esc(m)}</label>`).join('')}</div>`; }
+function partsBox(parts) { return `<div class="flex flex-wrap gap-x-4 gap-y-1.5">${L.members.map(m => `<label class="flex items-center gap-1"><input type="checkbox" name="p" value="${esc(m)}" ${parts.includes(m) ? 'checked' : ''} class="w-4 h-4 accent-emerald-600">${esc(dn(m))}</label>`).join('')}</div>`; }
 const opts = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('');
-const payerSel = p => `<select name="payer" class="in" required onchange="const c=this.form.payer_custom,on=this.value==='__custom__';c.classList.toggle('hidden',!on);c.required=on"><option value="">選擇付款人</option>${[...new Set([...L.members, p].filter(Boolean))].map(m => `<option ${m === p ? 'selected' : ''}>${esc(m)}</option>`).join('')}<option value="__custom__">✏️ 自行輸入…</option></select><input name="payer_custom" maxlength="20" placeholder="輸入付款人姓名" class="in mt-1 hidden">`;
+const payerSel = p => `<select name="payer" class="in" required onchange="const c=this.form.payer_custom,on=this.value==='__custom__';c.classList.toggle('hidden',!on);c.required=on"><option value="">選擇付款人</option>${[...new Set([...L.members, p].filter(Boolean))].map(m => `<option value="${esc(m)}" ${m === p ? 'selected' : ''}>${esc(dn(m))}</option>`).join('')}<option value="__custom__">✏️ 自行輸入…</option></select><input name="payer_custom" maxlength="20" placeholder="輸入付款人姓名" class="in mt-1 hidden">`;
 function autoLinks(members, cur) {              // 帳號辨識：暱稱與成員名稱相同、且尚未對應的共編帳號，自動對應
   const l = { ...cur };
   collab.forEach(c => { const n = String(c.nickname || '').trim(); if (n && members.includes(n) && !l[n] && !Object.values(l).includes(c.user_id)) l[n] = c.user_id; });
@@ -360,7 +414,7 @@ function viewSt() {
   if (dc() !== 'SPLIT' && !rate() && ex.some(e => e.currency !== dc())) return `<div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">${head}<p class="text-[11px] text-slate-500">帳目含不同幣別，請先到「設定」輸入匯率，或把結算幣別改為「分開計算」。</p></div>`;
   const groups = dc() === 'SPLIT' ? ['TWD', 'JPY'].map(c => [c, ex.filter(e => e.currency === c)]) : [[dc(), ex]];
   const mine = L.members.filter(n => links()[n] === user.id);
-  const note = multi() ? (mine.length ? `<p class="text-[10px] text-slate-500">你的身分：<b>${mine.map(esc).join('、')}</b>，只能勾選自己的欄位。</p>` : '<p class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">你的帳號還沒對應到任何成員名稱，目前不能勾選。請擁有者到「設定」的「成員與帳號對應」處理。</p>') : '';
+  const note = multi() ? (mine.length ? `<p class="text-[10px] text-slate-500">你的身分：<b>${mine.map(m => esc(dn(m))).join('、')}</b>，只能勾選自己的欄位。</p>` : '<p class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">你的帳號還沒對應到任何成員名稱，目前不能勾選。請擁有者到「設定」的「成員與帳號對應」處理。</p>') : '';
   return `<div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">${head}${note}<div class="space-y-1.5 text-[11px]">${groups.map(([c, list]) => stBlock(list, c, groups.length > 1)).join('')}</div><p class="text-[9px] text-slate-400">雙方都確認後，這筆金額會鎖定結清；之後新增花費，只需要針對新增的差額重新確認。確認到一半時金額若變動，該筆確認會失效。</p></div>`;
 }
 function stBlock(list, c, multiCur) {
@@ -374,28 +428,28 @@ function stBlock(list, c, multiCur) {
   const lockNote = t => `<p class="text-[9px] text-emerald-600 mt-0.5">✓ 另有 ${F(t.locked)} ${t.lockedAt ? '於' + fdt(t.lockedAt) : ''}雙方確認而鎖定結清，不會再被取消 ${unlock(t)}</p>`;
   const box = (t, r, label, who) => {
     const k = keyOf(t), x = rec(k, r), can = canConfirm(who);
-    return `<label class="flex items-center gap-1 ${can ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'}" title="${can ? '' : esc('只有「' + who + '」本人可以勾選')}"><input type="checkbox" data-k="${esc(k)}" data-r="${r}" data-w="${esc(who)}" ${x ? 'checked' : ''} ${can ? '' : 'disabled'} onchange="toggleCf(this)" class="w-4 h-4 accent-amber-600"><span class="font-bold">${label}</span><span class="text-[9px] text-slate-400">（由${r === 'paid' ? '付款人' : '收款人'} ${esc(who)} 確認${x ? '・' + fdt(x.created_at) : ''}）</span></label>`;
+    return `<label class="flex items-center gap-1 ${can ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'}" title="${can ? '' : esc('只有「' + dn(who) + '」本人可以勾選')}"><input type="checkbox" data-k="${esc(k)}" data-r="${r}" data-w="${esc(who)}" ${x ? 'checked' : ''} ${can ? '' : 'disabled'} onchange="toggleCf(this)" class="w-4 h-4 accent-amber-600"><span class="font-bold">${label}</span><span class="text-[9px] text-slate-400">（由${r === 'paid' ? '付款人' : '收款人'} ${esc(dn(who))} 確認${x ? '・' + fdt(x.created_at) : ''}）</span></label>`;
   };
-  const line = (t, a, b) => t.items.filter(i => i.from === a && i.to === b).map(i => `${esc(a)} 欠 ${esc(b)}：${esc(i.title)} ${F(i.cents)}${i.orig.currency !== c ? `（原 ${fmt(i.orig.amount, i.orig.currency)}）` : ''}`).join('；');
+  const line = (t, a, b) => t.items.filter(i => i.from === a && i.to === b).map(i => `${esc(dn(a))} 欠 ${esc(dn(b))}：${esc(i.title)} ${F(i.cents)}${i.orig.currency !== c ? `（原 ${fmt(i.orig.amount, i.orig.currency)}）` : ''}`).join('；');
   let html = h + `<div class="bg-amber-50 border border-amber-200 rounded-lg p-2 flex justify-between"><span>尚未雙方確認結清（${cname}）</span><span class="font-bold text-amber-700">${F(open)} / ${F(total)}</span></div>`;
   Object.keys(by).sort().forEach(d => {
-    html += `<div class="border border-slate-200 rounded-lg overflow-hidden"><div class="bg-slate-100 px-2 py-1 font-bold text-slate-700 flex justify-between"><span>${esc(d)} 應付</span><span>${F(sum[d].pay)}</span></div>`;
+    html += `<div class="border border-slate-200 rounded-lg overflow-hidden"><div class="bg-slate-100 px-2 py-1 font-bold text-slate-700 flex justify-between"><span>${esc(dn(d))} 應付</span><span>${F(sum[d].pay)}</span></div>`;
     by[d].sort((a, b) => a.to.localeCompare(b.to)).forEach(t => {
       const k = keyOf(t), p = rec(k, 'paid'), r = rec(k, 'received');
       const back = line(t, t.to, t.from), detail = [line(t, t.from, t.to), back].filter(Boolean).join('<br>') + (back ? '<br>→ 互相抵銷後如上' : '');
       const status = p ? '<span class="text-amber-600">付款人已標記付款，等待收款人確認已收款</span>' : r ? '<span class="text-amber-600">收款人已標記收款，等待付款人確認已付款</span>' : '';
-      html += `<div class="px-2 py-1.5 border-t border-slate-100"><div class="flex items-center justify-between"><span class="font-bold text-slate-800">${esc(t.from)} 需支付給 ${esc(t.to)}</span><span class="font-bold text-emerald-700 whitespace-nowrap">${F(t.cents)}</span></div>
+      html += `<div class="px-2 py-1.5 border-t border-slate-100"><div class="flex items-center justify-between"><span class="font-bold text-slate-800">${esc(dn(t.from))} 需支付給 ${esc(dn(t.to))}</span><span class="font-bold text-emerald-700 whitespace-nowrap">${F(t.cents)}</span></div>
       <div class="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-[11px] text-slate-700">${box(t, 'paid', '已付款', t.from)}${box(t, 'received', '已收款', t.to)}</div>
       ${status ? `<p class="text-[10px] mt-0.5">${status}</p>` : ''}${detail ? `<p class="text-[9px] text-slate-400 leading-relaxed">${detail}</p>` : ''}${t.locked ? lockNote(t) : ''}</div>`;
     });
     html += '</div>';
   });
-  if (settled.length) html += '<div class="border border-emerald-200 rounded-lg overflow-hidden"><div class="bg-emerald-50 px-2 py-1 font-bold text-emerald-700">✓ 已結清（雙方確認鎖定）</div>' + settled.map(t => `<div class="px-2 py-1.5 border-t border-emerald-100 flex items-center justify-between gap-2"><span class="text-slate-500 min-w-0">${esc(t.lockFrom)} → ${esc(t.lockTo)}${t.lockedAt ? '・' + fdt(t.lockedAt) : ''}</span><span class="flex items-center gap-2"><span class="font-bold text-emerald-700 whitespace-nowrap">${F(t.locked)}</span>${unlock(t)}</span></div>`).join('') + '</div>';
-  html += '<div class="border border-slate-200 rounded-lg overflow-hidden"><div class="bg-slate-100 px-2 py-1 font-bold text-slate-700">每人收支總表</div>' + Object.keys(sum).sort().map(n => { const v = sum[n], net = v.recv - v.pay; return `<div class="px-2 py-1 border-t border-slate-100 flex justify-between"><span class="font-bold">${esc(n)}</span><span class="text-[10px] text-slate-500">應付 ${F(v.pay)}｜應收 ${F(v.recv)}</span><span class="font-bold ${net > 0 ? 'text-emerald-600' : net < 0 ? 'text-red-500' : 'text-slate-400'}">${net > 0 ? '+' : ''}${F(net)}</span></div>`; }).join('') + '</div>';
+  if (settled.length) html += '<div class="border border-emerald-200 rounded-lg overflow-hidden"><div class="bg-emerald-50 px-2 py-1 font-bold text-emerald-700">✓ 已結清（雙方確認鎖定）</div>' + settled.map(t => `<div class="px-2 py-1.5 border-t border-emerald-100 flex items-center justify-between gap-2"><span class="text-slate-500 min-w-0">${esc(dn(t.lockFrom))} → ${esc(dn(t.lockTo))}${t.lockedAt ? '・' + fdt(t.lockedAt) : ''}</span><span class="flex items-center gap-2"><span class="font-bold text-emerald-700 whitespace-nowrap">${F(t.locked)}</span>${unlock(t)}</span></div>`).join('') + '</div>';
+  html += '<div class="border border-slate-200 rounded-lg overflow-hidden"><div class="bg-slate-100 px-2 py-1 font-bold text-slate-700">每人收支總表</div>' + Object.keys(sum).sort().map(n => { const v = sum[n], net = v.recv - v.pay; return `<div class="px-2 py-1 border-t border-slate-100 flex justify-between"><span class="font-bold">${esc(dn(n))}</span><span class="text-[10px] text-slate-500">應付 ${F(v.pay)}｜應收 ${F(v.recv)}</span><span class="font-bold ${net > 0 ? 'text-emerald-600' : net < 0 ? 'text-red-500' : 'text-slate-400'}">${net > 0 ? '+' : ''}${F(net)}</span></div>`; }).join('') + '</div>';
   return html;
 }
 async function toggleCf(el) {
-  if (!canConfirm(el.dataset.w)) { el.checked = !el.checked; return toast('只有「' + el.dataset.w + '」本人可以勾選', 1); }
+  if (!canConfirm(el.dataset.w)) { el.checked = !el.checked; return toast('只有「' + dn(el.dataset.w) + '」本人可以勾選', 1); }
   const row = { ledger_id: L.id, key: el.dataset.k, role: el.dataset.r };
   const { error } = el.checked ? await sb.from('settlements').insert(row) : await sb.from('settlements').delete().match(row);
   if (error) { el.checked = !el.checked; toast(error.message, 1); } load();
@@ -502,9 +556,9 @@ function viewCfg() {
   <div><label class="lbl">結算幣別</label><select name="d" class="in bg-slate-50"><option value="TWD" ${dc() === 'TWD' ? 'selected' : ''}>台幣</option><option value="JPY" ${dc() === 'JPY' ? 'selected' : ''}>日圓</option><option value="SPLIT" ${dc() === 'SPLIT' ? 'selected' : ''}>分開計算 (不換算)</option></select></div>
   <div><label class="lbl">匯率：1 日圓 = ? 台幣</label><div class="flex gap-2"><input name="r" type="number" step="any" min="0" class="in" value="${L.jpy_rate ?? ''}"><button type="button" onclick="autoRate(this.form)" class="px-2.5 border border-slate-200 rounded bg-slate-50 font-bold text-slate-600 whitespace-nowrap">自動取得</button></div></div>
   <button class="${EB}">儲存設定</button></form>
-  <div class="card"><h4 class="text-xs font-bold text-slate-700 mb-2"><i class="fa-solid fa-user-group text-sky-600"></i> 共編者</h4><div id="collab" class="space-y-1 mb-2">載入中…</div>${isOwner() ? `<form class="flex gap-2" onsubmit="addCollab(event)"><input name="e" type="email" class="in" placeholder="對方註冊的 Email" required><button class="sbtn bg-sky-600 !px-3">邀請</button></form>` : ''}</div>
+  <div class="card"><h4 class="text-xs font-bold text-slate-700 mb-2"><i class="fa-solid fa-user-group text-sky-600"></i> 共編者</h4><div id="collab" class="space-y-1 mb-2">載入中…</div>${isOwner() ? `<form class="flex gap-2" onsubmit="addCollab(event)"><input name="e" type="email" class="in" placeholder="對方註冊的 Email" required><button class="sbtn bg-sky-600 !px-3">邀請</button></form>${(fp => fp ? `<form class="mt-2 space-y-1.5" onsubmit="inviteChecked(event)">${fp}<button class="sbtn bg-sky-600 !px-3">邀請勾選的好友</button></form>` : '')(friendPicker(collab.map(u => String(u.email).toLowerCase())))}` : ''}</div>
   <div class="card"><h4 class="text-xs font-bold text-slate-700 mb-1"><i class="fa-solid fa-link text-amber-600"></i> 成員與帳號對應</h4><p class="text-[10px] text-slate-500 mb-2">對應後，還款確認只有本人帳號能勾選自己的欄位。${isOwner() ? '' : '（僅擁有者可修改）'}</p>
-  ${L.members.map((m, i) => `<div class="flex items-center justify-between gap-2 py-1"><span class="truncate font-bold">${esc(m)}</span><select class="border border-slate-200 rounded p-1 bg-slate-50 w-40" ${isOwner() ? '' : 'disabled'} onchange="setLink(${i},this.value)"><option value="">未對應</option>${collab.map(u => `<option value="${u.user_id}" ${links()[m] === u.user_id ? 'selected' : ''}>${esc(u.nickname || u.email)}</option>`).join('')}</select></div>`).join('') || '<p class="text-slate-400">尚無成員</p>'}</div>
+  ${L.members.map((m, i) => `<div class="flex items-center justify-between gap-2 py-1"><span class="truncate font-bold">${esc(dn(m))}</span><select class="border border-slate-200 rounded p-1 bg-slate-50 w-40" ${isOwner() ? '' : 'disabled'} onchange="setLink(${i},this.value)"><option value="">未對應</option>${collab.map(u => `<option value="${u.user_id}" ${links()[m] === u.user_id ? 'selected' : ''}>${esc(u.nickname || u.email)}</option>`).join('')}</select></div>`).join('') || '<p class="text-slate-400">尚無成員</p>'}</div>
   <div class="card"><h4 class="text-xs font-bold text-slate-700 mb-1"><i class="fa-solid fa-tags text-emerald-600"></i> 自訂花費分類</h4><p class="text-[10px] text-slate-500 mb-2">新增的分類全部共編者都能選。刪除只會從選單移除，已記的花費不受影響。</p>
   <div class="flex flex-wrap gap-1.5 mb-2">${Object.values(CATS).map(t => `<span class="px-2 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200">${esc(t)}</span>`).join('')}${customCats().map((k, i) => `<span class="px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">${esc(catLabel(k))}<button onclick="delCat(${i})" class="text-emerald-400 hover:text-red-500" title="刪除">✕</button></span>`).join('')}</div>
   <form class="flex gap-2" onsubmit="addCatForm(event)"><input name="c" class="in" maxlength="12" placeholder="例: 🍺 酒類" required><button class="sbtn bg-emerald-600 !px-3">新增</button></form></div>
@@ -547,9 +601,9 @@ const BK = { exb: 'ex_banner_data', shb: 'sh_banner_data' };   // 橫幅：存�
 const ui = k => { try { return user ? safeImg(localStorage.getItem('ui_' + user.id + '_' + k)) : ''; } catch { return ''; } };
 const setUi = (k, v) => { try { v ? localStorage.setItem('ui_' + user.id + '_' + k, v) : localStorage.removeItem('ui_' + user.id + '_' + k); } catch { /* 無痕模式等無法使用 localStorage，忽略 */ } };
 async function syncUI() {                        // 登入後從雲端取回，本機只當快取
-  const { data, error } = await sb.from('profiles').select(Object.values(COL).join(',')).eq('id', user.id).maybeSingle();
+  const { data, error } = await sb.from('profiles').select(Object.values(COL).concat('friends').join(',')).eq('id', user.id).maybeSingle();
   if (error || !data) return applyUI();
-  Object.entries(COL).forEach(([k, c]) => setUi(k, data[c])); applyUI();
+  Object.entries(COL).forEach(([k, c]) => setUi(k, data[c])); friends = Array.isArray(data.friends) ? data.friends : []; applyUI();
 }
 function imgRow(k, name, hint) {
   const v = ui(k);
