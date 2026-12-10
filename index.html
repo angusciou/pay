@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script>
 // 方式一：直接填在這裡；方式二：留空，開啟網頁後在設定畫面貼上（存在瀏覽器 localStorage）
 window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key: 'sb_publishable_C_NUZLfd14gwE-mSsxBUqA_WrbY3s4Y' };
@@ -65,6 +65,8 @@ const MODES = {normal:'均分模式 (付款人也參與分攤)', payer_excluded:
 const MODE_SHORT = {normal:'均分', payer_excluded:'代墊', self:'自付'};
 const COLORS = ['#d97706', '#0284c7', '#059669', '#7c3aed', '#db2777', '#0891b2', '#475569'];   // 與旅書圓餅圖相同
 const BUCKET = 'ledger-images';
+const safeImg = v => (typeof v === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : '';   // 只接受圖片 data URL，避免共編者塞入惡意字串
+const TS = 'text-shadow:0 1px 4px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)';
 const customCats = () => (L && Array.isArray(L.custom_categories)) ? L.custom_categories : [];
 const allCats = () => [...Object.keys(CATS), ...customCats()];
 const catLabel = k => CATS[k] || (/^\p{Extended_Pictographic}/u.test(k) ? k : '🏷️ ' + k);
@@ -99,7 +101,7 @@ function sumStr(list, div = 1) {            // 依結算幣別加總；SPLIT 則
   return isNaN(t) ? '需設定匯率' : fmt(t, dc());
 }
 const banner = inner => `<div class="space-y-4 relative rounded-2xl p-4 overflow-hidden shadow-md" style="background:${ui('bg') ? `url('${ui('bg')}') center/cover` : 'linear-gradient(to bottom,rgba(15,23,42,.8),rgba(15,23,42,.92)),linear-gradient(135deg,#d97706,#0f172a)'}">
-  <div class="text-center space-y-2 relative z-10 pt-2 text-white" style="${ui('bg') ? 'text-shadow:0 1px 4px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)' : ''}"><div class="w-16 h-16 bg-gradient-to-tr from-amber-500 to-orange-400 text-white rounded-3xl mx-auto flex items-center justify-center text-2xl shadow-lg overflow-hidden">${ui('icon') ? `<img src="${ui('icon')}" class="w-full h-full object-cover">` : '<i class="fa-solid fa-wallet"></i>'}</div>
+  <div class="text-center space-y-2 relative z-10 pt-2 text-white" style="${ui('bg') ? TS : ''}"><div class="w-16 h-16 bg-gradient-to-tr from-amber-500 to-orange-400 text-white rounded-3xl mx-auto flex items-center justify-center text-2xl shadow-lg overflow-hidden">${ui('icon') ? `<img src="${ui('icon')}" class="w-full h-full object-cover">` : '<i class="fa-solid fa-wallet"></i>'}</div>
   <h2 class="text-xl font-extrabold tracking-wide">帳本</h2><p class="text-xs text-slate-300">記錄每一筆花費，輕鬆分帳與結算</p></div>
   <div class="space-y-3 pt-2 relative z-10">${inner}</div></div>`;
 const wcard = 'bg-white/95 backdrop-blur-sm border border-white/20 p-4 rounded-2xl shadow-sm text-slate-800';
@@ -158,7 +160,7 @@ function viewHome() {
   L = null; if (ch) { sb.removeChannel(ch); ch = null; } $('#nav').classList.add('hidden'); hdr('帳本', '點擊返回首頁');
   $('#app').innerHTML = banner(`<div onclick="newLedgerModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 text-white p-4 rounded-2xl shadow-md cursor-pointer active:scale-95 transition flex items-center justify-between">
     <div class="flex items-center space-x-3"><div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-plus"></i></div><div><h3 class="text-sm font-bold">新增帳本</h3><p class="text-[10px] text-amber-100">建立新帳本，開始記帳與分帳</p></div></div><i class="fa-solid fa-chevron-right text-xs text-amber-200"></i></div>
-    <div class="flex items-center justify-between text-white pt-1" style="${ui('bg') ? 'text-shadow:0 1px 4px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)' : ''}"><span class="text-xs font-bold">我的帳本</span><span class="bg-emerald-100 text-emerald-700 text-xs px-2.5 py-0.5 rounded-full font-bold">${ledgers.length}</span></div>
+    <div class="flex items-center justify-between text-white pt-1" style="${ui('bg') ? TS : ''}"><span class="text-xs font-bold">我的帳本</span><span class="bg-emerald-100 text-emerald-700 text-xs px-2.5 py-0.5 rounded-full font-bold">${ledgers.length}</span></div>
     ${ledgers.map(l => `<div onclick="openLedger('${l.id}')" class="bg-white/95 backdrop-blur-sm border border-white/20 p-4 rounded-2xl shadow-sm cursor-pointer hover:bg-white transition flex items-center justify-between text-slate-800">
       <div class="flex items-center space-x-3 min-w-0"><div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg flex-shrink-0"><i class="fa-solid fa-book"></i></div>
       <div class="min-w-0"><h3 class="text-sm font-bold truncate">${esc(l.title)}</h3><p class="text-[10px] text-slate-500">${l.members.length} 位成員${+l.budget ? ' ・預算 ' + fmt(l.budget, 'TWD') : ''}${l.owner_id === user.id ? '' : ' ・共編'}</p></div></div><i class="fa-solid fa-chevron-right text-xs text-slate-300"></i></div>`).join('') || '<p class="text-center text-slate-300 text-[11px] py-3">還沒有帳本，點上方「新增帳本」開始</p>'}`);
@@ -180,12 +182,18 @@ async function openLedger(id) {
   ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ledgers', filter: 'id=eq.' + id }, load);
   ch.subscribe(); $('#nav').classList.remove('hidden'); await load();
 }
-async function load() {
-  if (!L) return; const q = t => sb.from(t).select('*').eq('ledger_id', L.id);
+let loadSeq = 0;
+async function load(ev) {                       // ev 有值代表由即時同步觸發
+  if (!L) return; const my = ++loadSeq, lid = L.id, q = t => sb.from(t).select('*').eq('ledger_id', L.id);
   const [a, b, c, d, e] = await Promise.all([q('expenses').order('spent_on', { ascending: false }).order('created_at', { ascending: false }), q('shopping_items').order('created_at'), q('settlements'), sb.rpc('ledger_collaborators', { lid: L.id }), sb.from('ledgers').select('*').eq('id', L.id).maybeSingle()]);
+  if (my !== loadSeq || !L || L.id !== lid) return;               // 較舊的請求晚到時丟棄
+  const bad = [a, b, c, d, e].find(r => r.error); if (bad) toast('讀取失敗：' + bad.error.message, 1);
   ex = a.data || []; sh = b.data || []; cf = c.data || []; collab = d.data || []; if (e.data) Object.assign(L, e.data);
   const need = [...sh, ...ex].filter(i => i.image_path && !urls[i.image_path]).map(i => i.image_path);
-  if (need.length) { const { data } = await sb.storage.from(BUCKET).createSignedUrls(need, 3600); (data || []).forEach(d => d.signedUrl && (urls[d.path] = d.signedUrl)); }
+  if (need.length) { const { data } = await sb.storage.from(BUCKET).createSignedUrls(need, 3600); (data || []).forEach(u => u.signedUrl && (urls[u.path] = u.signedUrl)); }
+  if (my !== loadSeq) return;
+  const a0 = document.activeElement;
+  if (ev && ev.eventType && a0 && $('#app').contains(a0) && /^(INPUT|SELECT|TEXTAREA)$/.test(a0.tagName)) return;   // 正在輸入時不重畫，避免清掉未儲存的內容
   render();
 }
 function setTab(t) { tab = t; render(); window.scrollTo(0, 0); }
@@ -217,40 +225,40 @@ function viewEx() {
     <div class="flex items-center gap-1.5 flex-shrink-0" onclick="event.stopPropagation()"><span class="font-bold text-emerald-600">${fmt(e.amount, e.currency)}</span>
     <button onclick="expForm('${e.id}')" class="text-slate-400 hover:text-emerald-600 p-1" title="編輯花費"><i class="fa-solid fa-pen"></i></button><button onclick="delExp('${e.id}')" class="text-slate-300 hover:text-red-500 p-1" title="刪除花費"><i class="fa-solid fa-xmark"></i></button></div></div>`).join('') || '<p class="text-[11px] text-slate-400 text-center py-3">無記帳紀錄</p>'}</div></div>`;
 }
-  const PIE_LEADER = {
-    id: 'pieLeaderLines',
-    afterDatasetsDraw(chart) {
-      const meta = chart.getDatasetMeta(0); if (!meta || !meta.data) return;
-      const ds = chart.data.datasets[0], data = ds.data.map(Number), total = data.reduce((a, b) => a + b, 0) || 1, ctx = chart.ctx;
-      const GAP = 28, items = [];
-      meta.data.forEach((arc, i) => {
-        if (!(data[i] > 0)) return;
-        const mid = (arc.startAngle + arc.endAngle) / 2, c = Math.cos(mid), sn = Math.sin(mid), r = arc.outerRadius;
-        items.push({ i, side: c >= 0 ? 1 : -1, x0: arc.x + c * r, y0: arc.y + sn * r, x1: arc.x + c * (r + 12), y1: arc.y + sn * (r + 12), cx: arc.x, r,
-          color: Array.isArray(ds.backgroundColor) ? ds.backgroundColor[i] : ds.backgroundColor, label: String(chart.data.labels[i]).replace(/^[\p{Extended_Pictographic}\uFE0F\u200d\s]+/u, '').trim() || String(chart.data.labels[i]), pctText: (() => { const p = Math.round(data[i] / total * 100); return (p === 0 ? '<1' : p) + '%'; })() });
-      });
-      [-1, 1].forEach(side => {                                     // 每一側由上到下排序，間距不足就往下推；超出底部再整體往上移
-        const arr = items.filter(it => it.side === side).sort((a, b) => a.y1 - b.y1); let last = -1e9;
-        arr.forEach(it => { it.ly = Math.max(it.y1, last + GAP); last = it.ly; });
-        const over = arr.length ? arr[arr.length - 1].ly - (chart.height - 14) : 0;
-        if (over > 0) { arr.forEach(it => { it.ly -= over; }); let prev = 1e9; for (let k = arr.length - 1; k >= 0; k--) { arr[k].ly = Math.min(arr[k].ly, prev - GAP); prev = arr[k].ly; } }
-        arr.forEach(it => { it.ly = Math.max(it.ly, 10); });
-      });
-      ctx.save(); ctx.lineWidth = 1.2; ctx.font = '600 10px "Noto Sans TC", sans-serif'; ctx.textBaseline = 'middle';
-      items.forEach(it => {
-        const xe = it.cx + it.side * (it.r + 22);                    // 轉折點的 x（垂直於圓心的固定欄位）
-        ctx.strokeStyle = it.color; ctx.beginPath(); ctx.moveTo(it.x0, it.y0); ctx.lineTo(it.x1, it.y1); ctx.lineTo(xe, it.ly); ctx.stroke();
-        ctx.beginPath(); ctx.arc(it.x0, it.y0, 1.8, 0, Math.PI * 2); ctx.fillStyle = it.color; ctx.fill();   // 扇形上的小圓點
-        ctx.textAlign = it.side > 0 ? 'left' : 'right'; const tx = xe + it.side * 4;
-        const maxW = (it.side > 0 ? chart.width - tx : tx) - 4; let text = it.label;      // 名稱太長時截短並加「…」，避免被畫布邊緣切掉
-        while (text.length > 1 && ctx.measureText(text).width > maxW) text = text.slice(0, -1);
-        if (text !== it.label) text = text.slice(0, -1) + '…';
-        ctx.fillStyle = '#334155'; ctx.fillText(text, tx, it.ly - 6);
-        ctx.fillStyle = '#64748b'; ctx.font = '400 10px "Noto Sans TC", sans-serif'; ctx.fillText(it.pctText, tx, it.ly + 7); ctx.font = '600 10px "Noto Sans TC", sans-serif';
-      });
-      ctx.restore();
-    }
-  };
+const PIE_LEADER = {
+  id: 'pieLeaderLines',
+  afterDatasetsDraw(cv) {
+    const meta = cv.getDatasetMeta(0); if (!meta || !meta.data) return;
+    const ds = cv.data.datasets[0], data = ds.data.map(Number), total = data.reduce((a, b) => a + b, 0) || 1, ctx = cv.ctx;
+    const GAP = 28, items = [];
+    meta.data.forEach((arc, i) => {
+      if (!(data[i] > 0)) return;
+      const mid = (arc.startAngle + arc.endAngle) / 2, c = Math.cos(mid), sn = Math.sin(mid), r = arc.outerRadius;
+      items.push({ i, side: c >= 0 ? 1 : -1, x0: arc.x + c * r, y0: arc.y + sn * r, x1: arc.x + c * (r + 12), y1: arc.y + sn * (r + 12), cx: arc.x, r,
+        color: Array.isArray(ds.backgroundColor) ? ds.backgroundColor[i] : ds.backgroundColor, label: String(cv.data.labels[i]).replace(/^[\p{Extended_Pictographic}\uFE0F\u200d\s]+/u, '').trim() || String(cv.data.labels[i]), pctText: (() => { const p = Math.round(data[i] / total * 100); return (p === 0 ? '<1' : p) + '%'; })() });
+    });
+    [-1, 1].forEach(side => {                                     // 每一側由上到下排序，間距不足就往下推；超出底部再整體往上移
+      const arr = items.filter(it => it.side === side).sort((a, b) => a.y1 - b.y1); let last = -1e9;
+      arr.forEach(it => { it.ly = Math.max(it.y1, last + GAP); last = it.ly; });
+      const over = arr.length ? arr[arr.length - 1].ly - (cv.height - 14) : 0;
+      if (over > 0) { arr.forEach(it => { it.ly -= over; }); let prev = 1e9; for (let k = arr.length - 1; k >= 0; k--) { arr[k].ly = Math.min(arr[k].ly, prev - GAP); prev = arr[k].ly; } }
+      arr.forEach(it => { it.ly = Math.max(it.ly, 10); });
+    });
+    ctx.save(); ctx.lineWidth = 1.2; ctx.font = '600 10px "Noto Sans TC", sans-serif'; ctx.textBaseline = 'middle';
+    items.forEach(it => {
+      const xe = it.cx + it.side * (it.r + 22);                    // 轉折點的 x（垂直於圓心的固定欄位）
+      ctx.strokeStyle = it.color; ctx.beginPath(); ctx.moveTo(it.x0, it.y0); ctx.lineTo(it.x1, it.y1); ctx.lineTo(xe, it.ly); ctx.stroke();
+      ctx.beginPath(); ctx.arc(it.x0, it.y0, 1.8, 0, Math.PI * 2); ctx.fillStyle = it.color; ctx.fill();   // 扇形上的小圓點
+      ctx.textAlign = it.side > 0 ? 'left' : 'right'; const tx = xe + it.side * 4;
+      const maxW = (it.side > 0 ? cv.width - tx : tx) - 4; let text = it.label;      // 名稱太長時截短並加「…」，避免被畫布邊緣切掉
+      while (text.length > 1 && ctx.measureText(text).width > maxW) text = text.slice(0, -1);
+      if (text !== it.label) text = text.slice(0, -1) + '…';
+      ctx.fillStyle = '#334155'; ctx.fillText(text, tx, it.ly - 6);
+      ctx.fillStyle = '#64748b'; ctx.font = '400 10px "Noto Sans TC", sans-serif'; ctx.fillText(it.pctText, tx, it.ly + 7); ctx.font = '600 10px "Noto Sans TC", sans-serif';
+    });
+    ctx.restore();
+  }
+};
 function drawChart() {
   const c = dc() === 'JPY' ? 'JPY' : 'TWD', by = {};
   filtered().forEach(e => { const v = conv(+e.amount, e.currency, c); if (!isNaN(v)) by[e.category] = (by[e.category] || 0) + v; });
@@ -259,7 +267,7 @@ function drawChart() {
   try {
     chart = new Chart($('#pie'), { type: 'pie', data: { labels: keys.map(catLabel), datasets: [{ data: keys.map(k => by[k]), backgroundColor: keys.map((_, i) => COLORS[i % COLORS.length]), borderColor: '#ffffff', borderWidth: 2 }] },
       plugins: [PIE_LEADER], options: { responsive: true, maintainAspectRatio: false, layout: { padding: { left: 92, right: 92, top: 16, bottom: 16 } }, plugins: { legend: { display: false } } } });   // 兩側留白放引出線標籤
-  } catch (e) {}
+  } catch (e) { console.error(e); }
   $('#bars').innerHTML = keys.map((k, i) => { const r = Math.round(by[k] / tot * 100), p = Math.max(r, by[k] > 0 ? 1 : 0), col = COLORS[i % COLORS.length]; return `<div class="space-y-1"><div class="flex justify-between text-[11px] font-bold text-slate-700"><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${col}"></span>${esc(catLabel(k))}</span><span>${fmt(by[k], c)} (${r === 0 && by[k] > 0 ? '<1' : p}%)</span></div><div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${p}%;background:${col}"></div></div></div>`; }).join('') + (dc() === 'SPLIT' ? '<p class="text-[10px] text-slate-400">圖表以台幣換算，僅供參考。</p>' : '');
 }
 function partsBox(parts) { return `<div class="flex flex-wrap gap-x-4 gap-y-1.5">${L.members.map(m => `<label class="flex items-center gap-1"><input type="checkbox" name="p" value="${esc(m)}" ${parts.includes(m) ? 'checked' : ''} class="w-4 h-4 accent-emerald-600">${esc(m)}</label>`).join('')}</div>`; }
@@ -269,6 +277,7 @@ const curSel = c => `<select name="currency" class="border border-slate-200 roun
 const cardList = () => [...new Set(ex.map(e => e.card_name).filter(Boolean))];
 const payFields = e => `<div class="grid grid-cols-2 gap-2"><div><label class="lbl">付款方式</label><select name="pay" class="in bg-slate-50" onchange="this.form.card.parentNode.classList.toggle('hidden',this.value!=='card')"><option value="cash">💵 現金</option><option value="card" ${e.payment_method === 'card' ? 'selected' : ''}>💳 刷卡</option></select></div>
   <div class="${e.payment_method === 'card' ? '' : 'hidden'}"><label class="lbl">哪張卡 (備註)</label><input name="card" list="cards" class="in" placeholder="例: 國泰 Cube 卡" value="${esc(e.card_name)}"><datalist id="cards">${cardList().map(c => `<option value="${esc(c)}">`).join('')}</datalist></div></div>`;
+const payRow = f => { const pay = f.get('pay'); return { payment_method: pay, card_name: pay === 'card' ? ((f.get('card') || '').trim() || null) : null }; };
 const payTag = e => e.payment_method === 'card' ? '💳 刷卡' + (e.card_name ? '・' + esc(e.card_name) : '') : '💵 現金';
 const thumb = e => { const p = e.image_path || (sh.find(i => i.id === e.shopping_id) || {}).image_path; return p && urls[p] ? `<img src="${urls[p]}" onclick="event.stopPropagation();showImg('${p}')" class="w-10 h-10 rounded-lg object-cover border border-slate-200 flex-shrink-0">` : ''; };
 function showImg(p) { openModal('商品照片', `<img src="${urls[p]}" class="w-full rounded-lg">`, 'image'); }
@@ -277,9 +286,7 @@ async function addCustomCat(name) {              // 回傳最後使用的分類�
   name = String(name || '').trim().slice(0, 12); if (!name) return null;
   const preset = Object.keys(CATS).find(k => k === name || CATS[k] === name || CATS[k].replace(/^\S+\s/, '') === name); if (preset) return preset;   // 與內建同名 → 直接用內建
   if (customCats().includes(name)) return name;
-  const { data, error } = await sb.from('ledgers').update({ custom_categories: [...customCats(), name] }).eq('id', L.id).select('custom_categories').single();
-  if (error) { toast(error.message + '（請確認已執行 supabase_custom_categories.sql）', 1); return null; }
-  L.custom_categories = data.custom_categories; return name;
+  return await patchLedger({ custom_categories: [...customCats(), name] }) ? name : null;
 }
 function expForm(id) {
   if (!L.members.length) return toast('請先到「設定」新增成員', 1);
@@ -297,18 +304,13 @@ function expForm(id) {
   <button class="${EB}">${id ? '儲存修改' : '記錄支出並計算分帳'}</button></form>`, 'receipt');
 }
 async function saveExp(ev, id) {
-  ev.preventDefault(); const f = new FormData(ev.target), old = ex.find(x => x.id === id), btn = ev.target.querySelector('.btn'), pay = f.get('pay');
-  const row = { ledger_id: L.id, title: f.get('title').trim(), amount: +f.get('amount'), currency: f.get('currency'), spent_on: f.get('date'), category: f.get('category'), payer: f.get('payer'), split_mode: f.get('mode'), participants: f.getAll('p'), payment_method: pay, card_name: pay === 'card' ? (f.get('card').trim() || null) : null };
+  ev.preventDefault(); const f = new FormData(ev.target), old = ex.find(x => x.id === id), btn = ev.target.querySelector('.btn');
+  const row = { ledger_id: L.id, title: f.get('title').trim(), amount: +f.get('amount'), currency: f.get('currency'), spent_on: f.get('date'), category: f.get('category'), payer: f.get('payer'), split_mode: f.get('mode'), participants: f.getAll('p'), ...payRow(f) };
   if (row.currency === 'JPY' && dc() !== 'SPLIT' && !rate()) return toast('含日圓花費，請先到設定頁設定匯率', 1);
   if (row.split_mode !== 'self' && !row.participants.length) return toast('請至少勾選一位分攤成員', 1);
   btn.disabled = true;
   if (row.category === '__new__') { if (!f.get('newcat').trim()) { btn.disabled = false; return toast('請輸入自訂分類名稱', 1); } const k = await addCustomCat(f.get('newcat')); if (!k) { btn.disabled = false; return; } row.category = k; }
-  const file = f.get('img');
-  if (file && file.size) {
-    const path = L.id + '/' + crypto.randomUUID() + '.jpg', { error } = await sb.storage.from(BUCKET).upload(path, await compress(file), { contentType: 'image/jpeg' });
-    if (error) { btn.disabled = false; return toast('照片上傳失敗：' + error.message, 1); }
-    row.image_path = path; if (old && old.image_path) sb.storage.from(BUCKET).remove([old.image_path]);
-  } else if (old && old.image_path && f.get('rmimg')) { row.image_path = null; sb.storage.from(BUCKET).remove([old.image_path]); }
+  if (!await applyPhoto(row, f, old, true)) { btn.disabled = false; return; }
   const { error } = id ? await sb.from('expenses').update(row).eq('id', id) : await sb.from('expenses').insert(row);
   if (error) { btn.disabled = false; return toast(error.message, 1); } closeModal(); load();
 }
@@ -379,8 +381,7 @@ async function toggleCf(el) {
 async function setLink(i, uid) {
   const l = { ...links() }, n = L.members[i];
   if (uid) { Object.keys(l).forEach(k => l[k] === uid && delete l[k]); l[n] = uid; } else delete l[n];   // 一個帳號只對應一個名稱
-  const { data, error } = await sb.from('ledgers').update({ member_links: l }).eq('id', L.id).select().single();
-  if (error) return toast(error.message, 1); Object.assign(L, data); toast('已更新對應'); render();
+  if (await patchLedger({ member_links: l })) { toast('已更新對應'); render(); }
 }
 
 /* ---------- 購物計劃 ---------- */
@@ -409,15 +410,19 @@ function shForm(id) {
 }
 function shAuto(f) { const a = f.amount; if (a.dataset.d) return; const v = (+f.price.value || 0) * (+f.qty.value || 0); a.value = v ? Math.round(v * 100) / 100 : ''; }
 async function compress(file) { const b = await createImageBitmap(file), s = Math.min(1, 1280 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * s; c.height = b.height * s; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); return new Promise(r => c.toBlob(r, 'image/jpeg', .8)); }
+async function applyPhoto(row, f, old, allowRemove) {   // 處理上傳／換圖／移除照片；失敗回傳 false
+  const file = f.get('img'), oldPath = old && old.image_path;
+  if (file && file.size) {
+    const path = L.id + '/' + crypto.randomUUID() + '.jpg', { error } = await sb.storage.from(BUCKET).upload(path, await compress(file), { contentType: 'image/jpeg' });
+    if (error) { toast('照片上傳失敗：' + error.message, 1); return false; }
+    row.image_path = path; if (oldPath) sb.storage.from(BUCKET).remove([oldPath]);
+  } else if (allowRemove && oldPath && f.get('rmimg')) { row.image_path = null; sb.storage.from(BUCKET).remove([oldPath]); }
+  return true;
+}
 async function saveSh(ev, id) {
   ev.preventDefault(); const f = new FormData(ev.target), old = sh.find(x => x.id === id), btn = ev.target.querySelector('.btn'); btn.disabled = true;
   const row = { ledger_id: L.id, name: f.get('name').trim(), price: +f.get('price') || 0, qty: +f.get('qty') || 1, currency: f.get('currency'), amount: +f.get('amount') || 0, place: f.get('place').trim(), planned_on: f.get('date') || null };
-  const file = f.get('img');
-  if (file && file.size) {
-    const path = L.id + '/' + crypto.randomUUID() + '.jpg', { error } = await sb.storage.from(BUCKET).upload(path, await compress(file), { contentType: 'image/jpeg' });
-    if (error) { btn.disabled = false; return toast('照片上傳失敗：' + error.message, 1); }
-    row.image_path = path; if (old && old.image_path) sb.storage.from(BUCKET).remove([old.image_path]);
-  }
+  if (!await applyPhoto(row, f, old)) { btn.disabled = false; return; }
   const { error } = id ? await sb.from('shopping_items').update(row).eq('id', id) : await sb.from('shopping_items').insert(row);
   if (error) { btn.disabled = false; return toast(error.message, 1); }
   if (old && old.expense_id) await sb.from('expenses').update({ title: row.name + (row.qty > 1 ? ' ×' + row.qty : ''), amount: row.amount, currency: row.currency }).eq('id', old.expense_id);   // 已購買項目：花費以購物項目為準
@@ -450,10 +455,16 @@ async function buy(ev, id) {
   if (mode !== 'self' && !parts.length) return toast('請至少勾選一位分攤成員', 1);
   const { data, error } = await sb.from('expenses').insert({ ledger_id: L.id, title: i.name + (+i.qty > 1 ? ' ×' + i.qty : ''), amount: i.amount, currency: i.currency, spent_on: f.get('date'), category: 'shopping', payer: f.get('payer'), split_mode: mode, participants: mode === 'self' ? [f.get('payer')] : parts, shopping_id: id, payment_method: f.get('pay'), card_name: f.get('pay') === 'card' ? (f.get('card').trim() || null) : null }).select('id').single();
   if (error) return toast(error.message, 1);
-  await sb.from('shopping_items').update({ bought: true, expense_id: data.id }).eq('id', id); closeModal(); load();
+  const { error: e2 } = await sb.from('shopping_items').update({ bought: true, expense_id: data.id }).eq('id', id);
+  if (e2) toast('花費已建立，但購物項目狀態更新失敗：' + e2.message, 1); closeModal(); load();
 }
 
 /* ---------- 設定 ---------- */
+async function patchLedger(patch) {            // 更新目前帳本並同步本機；回傳 true/false
+  const { data, error } = await sb.from('ledgers').update(patch).eq('id', L.id).select().single();
+  if (error) { toast(error.message, 1); return false; }
+  Object.assign(L, data); return true;
+}
 function viewCfg() {
   return pageHead('gear', 'text-slate-600', '帳本設定') +
   `<form class="card space-y-2.5" onsubmit="saveCfgLedger(event)">
@@ -474,41 +485,39 @@ function viewCfg() {
 async function addCatForm(e) { e.preventDefault(); const k = await addCustomCat(new FormData(e.target).get('c')); if (k) { toast('已新增分類'); render(); } }
 async function delCat(i) {
   const name = customCats()[i]; if (!confirm(`從選單移除「${catLabel(name)}」？已記的花費不受影響。`)) return;
-  const { data, error } = await sb.from('ledgers').update({ custom_categories: customCats().filter((_, j) => j !== i) }).eq('id', L.id).select('custom_categories').single();
-  if (error) return toast(error.message, 1); L.custom_categories = data.custom_categories; render();
+  if (await patchLedger({ custom_categories: customCats().filter((_, j) => j !== i) })) render();
 }
 async function saveCfgLedger(e) {
   e.preventDefault(); const f = new FormData(e.target);
   const row = { title: f.get('t').trim(), budget: +f.get('b') || 0, members: [...new Set(f.get('m').split(/[,，]/).map(s => s.trim()).filter(Boolean))], display_currency: f.get('d'), jpy_rate: +f.get('r') || null };
   if (isOwner()) row.member_links = Object.fromEntries(Object.entries(links()).filter(([n]) => row.members.includes(n)));
-  const { data, error } = await sb.from('ledgers').update(row).eq('id', L.id).select().single();
-  if (error) return toast(error.message, 1); Object.assign(L, data); toast('設定已儲存'); render();
+  if (await patchLedger(row)) { toast('設定已儲存'); render(); }
 }
 async function autoRate(f) {
   try { const j = await (await fetch('https://open.er-api.com/v6/latest/JPY')).json(); if (!(j.rates && j.rates.TWD)) throw 0; f.r.value = j.rates.TWD; toast('已填入市場參考匯率，記得儲存'); }
   catch (e) { toast('取得匯率失敗，請手動輸入', 1); }
 }
-async function loadCollab() {
-  const { data, error } = await sb.rpc('ledger_collaborators', { lid: L.id }), box = $('#collab'); if (!box) return;
-  box.innerHTML = error ? esc(error.message) : data.map(u => `<div class="flex justify-between items-center bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5"><span>${esc(u.nickname || '')} <span class="text-slate-400">${esc(u.email)}</span></span>${isOwner() && u.user_id !== user.id ? `<button class="text-red-500" onclick="rmCollab('${u.user_id}')">移除</button>` : u.user_id === L.owner_id ? '<span class="text-[10px] text-amber-600 font-bold">擁有者</span>' : ''}</div>`).join('');
+function loadCollab() {                          // 共編者名單已由 load() 取得
+  const box = $('#collab'); if (!box) return;
+  box.innerHTML = collab.map(u => `<div class="flex justify-between items-center bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5"><span>${esc(u.nickname || '')} <span class="text-slate-400">${esc(u.email)}</span></span>${isOwner() && u.user_id !== user.id ? `<button class="text-red-500" onclick="rmCollab('${u.user_id}')">移除</button>` : u.user_id === L.owner_id ? '<span class="text-[10px] text-amber-600 font-bold">擁有者</span>' : ''}</div>`).join('');
 }
 async function addCollab(e) { e.preventDefault(); const { error } = await sb.rpc('add_collaborator', { lid: L.id, mail: new FormData(e.target).get('e') }); if (error) return toast(error.message, 1); toast('已加入共編'); e.target.reset(); load(); }
 async function rmCollab(uid) { if (!confirm('移除這位共編者？')) return; const { error } = await sb.rpc('remove_collaborator', { lid: L.id, uid }); if (error) return toast(error.message, 1); load(); }
 async function delLedger() {
   if (prompt(`刪除後無法復原。請輸入帳本名稱「${L.title}」確認：`) !== L.title) return;
-  const { data } = await sb.storage.from(BUCKET).list(L.id); if (data && data.length) await sb.storage.from(BUCKET).remove(data.map(f => L.id + '/' + f.name));
+  const { data } = await sb.storage.from(BUCKET).list(L.id, { limit: 1000 }); if (data && data.length) await sb.storage.from(BUCKET).remove(data.map(f => L.id + '/' + f.name));
   const { error } = await sb.from('ledgers').delete().eq('id', L.id); if (error) return toast(error.message, 1);
   ledgers = ledgers.filter(l => l.id !== L.id); viewHome();
 }
 function exportCsv() {
-  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', rows = [['日期', '項目', '分類', '金額', '幣別', '付款人', '分帳模式', '分攤成員', '付款方式', '卡片']].concat(ex.map(e => [e.spent_on, e.title, catLabel(e.category), e.amount, e.currency, e.payer, MODES[e.split_mode], (e.participants || []).join('/'), e.payment_method === 'card' ? '刷卡' : '現金', e.card_name || '']));
+  const q = v => { let t = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }, rows = [['日期', '項目', '分類', '金額', '幣別', '付款人', '分帳模式', '分攤成員', '付款方式', '卡片']].concat(ex.map(e => [e.spent_on, e.title, catLabel(e.category), e.amount, e.currency, e.payer, MODES[e.split_mode], (e.participants || []).join('/'), e.payment_method === 'card' ? '刷卡' : '現金', e.card_name || '']));
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' })); a.download = L.title + '.csv'; a.click();
 }
 /* ---------- 外觀：自訂小圖示與背景圖（存在個人資料，跨裝置同步） ---------- */
 const COL = { icon: 'icon_data', bg: 'bg_data' };
 const BK = { exb: 'ex_banner_data', shb: 'sh_banner_data' };   // 橫幅：存在帳本上，共編者共用
-const ui = k => { try { return user ? localStorage.getItem('ui_' + user.id + '_' + k) || '' : ''; } catch (e) { return ''; } };
-const setUi = (k, v) => { try { v ? localStorage.setItem('ui_' + user.id + '_' + k, v) : localStorage.removeItem('ui_' + user.id + '_' + k); } catch (e) {} };
+const ui = k => { try { return user ? safeImg(localStorage.getItem('ui_' + user.id + '_' + k)) : ''; } catch { return ''; } };
+const setUi = (k, v) => { try { v ? localStorage.setItem('ui_' + user.id + '_' + k, v) : localStorage.removeItem('ui_' + user.id + '_' + k); } catch { /* 無痕模式等無法使用 localStorage，忽略 */ } };
 async function syncUI() {                        // 登入後從雲端取回，本機只當快取
   const { data, error } = await sb.from('profiles').select(Object.values(COL).join(',')).eq('id', user.id).maybeSingle();
   if (error || !data) return applyUI();
@@ -521,19 +530,18 @@ function imgRow(k, name, hint) {
   <div class="flex flex-col gap-1 items-end"><label class="sbtn bg-amber-500 cursor-pointer">上傳<input type="file" accept="image/*" class="hidden" onchange="pickImg('${k}',this.files[0]);this.value=''"></label>${v ? `<button class="text-[10px] px-2 py-1 rounded border border-slate-300 text-slate-600 whitespace-nowrap" onclick="resetImg('${k}')">移除並還原預設</button>` : ''}</div></div>`;
 }
 function bannerBox(k, icon, grad, label) {
-  const v = L[BK[k]] || '', btn = 'bg-black/45 text-white text-[10px] px-2 py-1 rounded-full backdrop-blur-sm cursor-pointer';
+  const v = safeImg(L[BK[k]]), btn = 'bg-black/45 text-white text-[10px] px-2 py-1 rounded-full backdrop-blur-sm cursor-pointer';
   return `<div class="relative rounded-xl overflow-hidden border border-slate-200 shadow-sm ${v ? 'bg-slate-100' : 'h-24 bg-gradient-to-r ' + grad}">${v ? `<img src="${v}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-60"><img src="${v}" alt="橫幅" class="relative block mx-auto max-w-full" style="max-height:14rem">` : `<div class="w-full h-full flex items-center justify-center text-white/90 gap-2"><i class="fa-solid fa-${icon} text-xl"></i><span class="font-bold text-sm">${label}</span></div>`}
   <div class="absolute top-1.5 right-1.5 flex gap-1.5"><label class="${btn}"><i class="fa-solid fa-camera mr-1"></i>${v ? '更換' : '自訂圖片'}<input type="file" accept="image/*" class="hidden" onchange="pickImg('${k}',this.files[0]);this.value=''"></label>${v ? `<button class="${btn}" onclick="resetImg('${k}')"><i class="fa-solid fa-trash mr-1"></i>移除</button>` : ''}</div></div>`;
 }
 async function saveBanner(kind, val) {
-  const col = BK[kind], { data, error } = await sb.from('ledgers').update({ [col]: val }).eq('id', L.id).select(col).single();
-  if (error) { toast(error.message + '（請確認已執行 supabase_ledger_banners.sql）', 1); return false; }
-  L[col] = data[col]; render(); return true;
+  if (!await patchLedger({ [BK[kind]]: val })) return false;
+  render(); return true;
 }
 const saveImg = (kind, val) => BK[kind] ? saveBanner(kind, val) : saveUi(kind, val);
 async function saveUi(kind, val) {
   const { data, error } = await sb.from('profiles').update({ [COL[kind]]: val }).eq('id', user.id).select('id');
-  if (error || !data || !data.length) { toast((error ? error.message : '找不到個人資料') + '（請確認已執行 supabase_profile_images.sql）', 1); return false; }
+  if (error || !data || !data.length) { toast(error ? error.message : '找不到個人資料', 1); return false; }
   setUi(kind, val); applyUI(); L ? render() : viewHome(); if (!$('#modal').classList.contains('hidden') && $('#sheet').innerHTML.includes('外觀')) acctModal(); return true;
 }
 async function pickImg(kind, file) {
