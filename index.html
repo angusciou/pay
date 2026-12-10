@@ -273,10 +273,17 @@ function drawChart() {
 function partsBox(parts) { return `<div class="flex flex-wrap gap-x-4 gap-y-1.5">${L.members.map(m => `<label class="flex items-center gap-1"><input type="checkbox" name="p" value="${esc(m)}" ${parts.includes(m) ? 'checked' : ''} class="w-4 h-4 accent-emerald-600">${esc(m)}</label>`).join('')}</div>`; }
 const opts = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('');
 const payerSel = p => `<select name="payer" class="in" required onchange="const c=this.form.payer_custom,on=this.value==='__custom__';c.classList.toggle('hidden',!on);c.required=on"><option value="">選擇付款人</option>${[...new Set([...L.members, p].filter(Boolean))].map(m => `<option ${m === p ? 'selected' : ''}>${esc(m)}</option>`).join('')}<option value="__custom__">✏️ 自行輸入…</option></select><input name="payer_custom" maxlength="20" placeholder="輸入付款人姓名" class="in mt-1 hidden">`;
+function autoLinks(members, cur) {              // 帳號辨識：暱稱與成員名稱相同、且尚未對應的共編帳號，自動對應
+  const l = { ...cur };
+  collab.forEach(c => { const n = String(c.nickname || '').trim(); if (n && members.includes(n) && !l[n] && !Object.values(l).includes(c.user_id)) l[n] = c.user_id; });
+  return l;
+}
 async function resolvePayer(f) {                 // 付款人選「自行輸入」時，把新名字加進帳本成員；失敗回傳 null
   const v = f.get('payer'); if (v !== '__custom__') return v;
   const n = String(f.get('payer_custom') || '').trim().slice(0, 20); if (!n) { toast('請輸入付款人姓名', 1); return null; }
-  return L.members.includes(n) || await patchLedger({ members: [...L.members, n] }) ? n : null;
+  if (L.members.includes(n)) return n;
+  const members = [...L.members, n];
+  return await patchLedger(isOwner() ? { members, member_links: autoLinks(members, links()) } : { members }) ? n : null;
 }
 const curSel = c => `<select name="currency" class="border border-slate-200 rounded p-1 bg-slate-50 outline-none"><option value="TWD">台幣</option><option value="JPY" ${c === 'JPY' ? 'selected' : ''}>日圓</option></select>`;
 const cardList = () => [...new Set(ex.map(e => e.card_name).filter(Boolean))];
@@ -511,7 +518,7 @@ async function delCat(i) {
 async function saveCfgLedger(e) {
   e.preventDefault(); const f = new FormData(e.target);
   const row = { title: f.get('t').trim(), budget: +f.get('b') || 0, members: [...new Set(f.get('m').split(/[,，]/).map(s => s.trim()).filter(Boolean))], display_currency: f.get('d'), jpy_rate: +f.get('r') || null };
-  if (isOwner()) row.member_links = Object.fromEntries(Object.entries(links()).filter(([n]) => row.members.includes(n)));
+  if (isOwner()) row.member_links = autoLinks(row.members, Object.fromEntries(Object.entries(links()).filter(([n]) => row.members.includes(n))));
   if (await patchLedger(row)) { toast('設定已儲存'); render(); }
 }
 async function autoRate(f) {
