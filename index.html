@@ -71,7 +71,7 @@ const customCats = () => (L && Array.isArray(L.custom_categories)) ? L.custom_ca
 const allCats = () => [...Object.keys(CATS), ...customCats()];
 const catLabel = k => CATS[k] || (/^\p{Extended_Pictographic}/u.test(k) ? k : '🏷️ ' + k);
 const EB = 'btn bg-emerald-600', PB = 'btn bg-pink-600';
-let sb, user, collab = [], ledgers = [], L = null, ex = [], sh = [], cf = [], tab = 'ex', fd = 'ALL', fcat = 'ALL', fp = 'ALL', sf = 'all', chart, ch, urls = {};
+let sb, user, collab = [], ledgers = [], L = null, ex = [], sh = [], cf = [], lk = [], tab = 'ex', fd = 'ALL', fcat = 'ALL', fp = 'ALL', sf = 'all', chart, ch, urls = {};
 
 /* ---------- 工具 ---------- */
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -178,17 +178,17 @@ async function newLedger(e) {
 async function openLedger(id) {
   L = ledgers.find(l => l.id === id); tab = 'ex'; fd = fcat = fp = 'ALL'; sf = 'all'; urls = {};
   if (ch) sb.removeChannel(ch);
-  ch = sb.channel('l' + id); ['expenses', 'shopping_items', 'settlements'].forEach(t => ch.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: 'ledger_id=eq.' + id }, load));
+  ch = sb.channel('l' + id); ['expenses', 'shopping_items', 'settlements', 'settlement_locks'].forEach(t => ch.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: 'ledger_id=eq.' + id }, load));
   ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ledgers', filter: 'id=eq.' + id }, load);
   ch.subscribe(); $('#nav').classList.remove('hidden'); await load();
 }
 let loadSeq = 0;
 async function load(ev) {                       // ev 有值代表由即時同步觸發
   if (!L) return; const my = ++loadSeq, lid = L.id, q = t => sb.from(t).select('*').eq('ledger_id', L.id);
-  const [a, b, c, d, e] = await Promise.all([q('expenses').order('spent_on', { ascending: false }).order('created_at', { ascending: false }), q('shopping_items').order('created_at'), q('settlements'), sb.rpc('ledger_collaborators', { lid: L.id }), sb.from('ledgers').select('*').eq('id', L.id).maybeSingle()]);
+  const [a, b, c, d, e, f] = await Promise.all([q('expenses').order('spent_on', { ascending: false }).order('created_at', { ascending: false }), q('shopping_items').order('created_at'), q('settlements'), sb.rpc('ledger_collaborators', { lid: L.id }), sb.from('ledgers').select('*').eq('id', L.id).maybeSingle(), q('settlement_locks')]);
   if (my !== loadSeq || !L || L.id !== lid) return;               // 較舊的請求晚到時丟棄
-  const bad = [a, b, c, d, e].find(r => r.error); if (bad) toast('讀取失敗：' + bad.error.message, 1);
-  ex = a.data || []; sh = b.data || []; cf = c.data || []; collab = d.data || []; if (e.data) Object.assign(L, e.data);
+  const bad = [a, b, c, d, e, f].find(r => r.error); if (bad) toast('讀取失敗：' + bad.error.message, 1);
+  ex = a.data || []; sh = b.data || []; cf = c.data || []; lk = f.data || []; collab = d.data || []; if (e.data) Object.assign(L, e.data);
   const need = [...sh, ...ex].filter(i => i.image_path && !urls[i.image_path]).map(i => i.image_path);
   if (need.length) { const { data } = await sb.storage.from(BUCKET).createSignedUrls(need, 3600); (data || []).forEach(u => u.signedUrl && (urls[u.path] = u.signedUrl)); }
   if (my !== loadSeq) return;
@@ -272,7 +272,12 @@ function drawChart() {
 }
 function partsBox(parts) { return `<div class="flex flex-wrap gap-x-4 gap-y-1.5">${L.members.map(m => `<label class="flex items-center gap-1"><input type="checkbox" name="p" value="${esc(m)}" ${parts.includes(m) ? 'checked' : ''} class="w-4 h-4 accent-emerald-600">${esc(m)}</label>`).join('')}</div>`; }
 const opts = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('');
-const payerSel = p => `<select name="payer" class="in" required><option value="">選擇付款人</option>${L.members.map(m => `<option ${m === p ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>`;
+const payerSel = p => `<select name="payer" class="in" required onchange="const c=this.form.payer_custom,on=this.value==='__custom__';c.classList.toggle('hidden',!on);c.required=on"><option value="">選擇付款人</option>${[...new Set([...L.members, p].filter(Boolean))].map(m => `<option ${m === p ? 'selected' : ''}>${esc(m)}</option>`).join('')}<option value="__custom__">✏️ 自行輸入…</option></select><input name="payer_custom" maxlength="20" placeholder="輸入付款人姓名" class="in mt-1 hidden">`;
+async function resolvePayer(f) {                 // 付款人選「自行輸入」時，把新名字加進帳本成員；失敗回傳 null
+  const v = f.get('payer'); if (v !== '__custom__') return v;
+  const n = String(f.get('payer_custom') || '').trim().slice(0, 20); if (!n) { toast('請輸入付款人姓名', 1); return null; }
+  return L.members.includes(n) || await patchLedger({ members: [...L.members, n] }) ? n : null;
+}
 const curSel = c => `<select name="currency" class="border border-slate-200 rounded p-1 bg-slate-50 outline-none"><option value="TWD">台幣</option><option value="JPY" ${c === 'JPY' ? 'selected' : ''}>日圓</option></select>`;
 const cardList = () => [...new Set(ex.map(e => e.card_name).filter(Boolean))];
 const payFields = e => `<div class="grid grid-cols-2 gap-2"><div><label class="lbl">付款方式</label><select name="pay" class="in bg-slate-50" onchange="this.form.card.parentNode.classList.toggle('hidden',this.value!=='card')"><option value="cash">💵 現金</option><option value="card" ${e.payment_method === 'card' ? 'selected' : ''}>💳 刷卡</option></select></div>
@@ -309,6 +314,7 @@ async function saveExp(ev, id) {
   if (row.currency === 'JPY' && dc() !== 'SPLIT' && !rate()) return toast('含日圓花費，請先到設定頁設定匯率', 1);
   if (row.split_mode !== 'self' && !row.participants.length) return toast('請至少勾選一位分攤成員', 1);
   btn.disabled = true;
+  if (row.payer === '__custom__' && !(row.payer = await resolvePayer(f))) { btn.disabled = false; return; }
   if (row.category === '__new__') { if (!f.get('newcat').trim()) { btn.disabled = false; return toast('請輸入自訂分類名稱', 1); } const k = await addCustomCat(f.get('newcat')); if (!k) { btn.disabled = false; return; } row.category = k; }
   if (!await applyPhoto(row, f, old, true)) { btn.disabled = false; return; }
   const { error } = id ? await sb.from('expenses').update(row).eq('id', id) : await sb.from('expenses').insert(row);
@@ -330,10 +336,17 @@ function debts(list, c) {                       // 逐筆拆成「誰欠誰」
   });
   return out;
 }
-function pairs(list, c) {                       // 兩人之間互相抵銷，只留淨額
-  const g = {};
-  debts(list, c).forEach(d => { const [x, y] = [d.from, d.to].sort(), k = x + '\u0000' + y, o = g[k] = g[k] || { x, y, xy: 0, yx: 0, items: [] }; if (d.from === x) o.xy += d.cents; else o.yx += d.cents; o.items.push(d); });
-  return Object.values(g).filter(o => o.xy !== o.yx).map(o => { const xo = o.xy > o.yx; return { from: xo ? o.x : o.y, to: xo ? o.y : o.x, cents: Math.abs(o.xy - o.yx), items: o.items, cur: c }; });
+function pairs(list, c) {                       // 兩人之間互相抵銷，再扣掉「雙方已確認而鎖定」的金額，只留尚待結清的差額
+  const g = {}, G = (p, q) => { const [x, y] = [p, q].sort(), k = x + '\u0000' + y; return g[k] = g[k] || { x, y, xy: 0, yx: 0, items: [] }; };
+  debts(list, c).forEach(d => { const o = G(d.from, d.to); if (d.from === o.x) o.xy += d.cents; else o.yx += d.cents; o.items.push(d); });
+  const locks = lk.filter(l => l.currency === c); locks.forEach(l => G(l.debtor, l.creditor));
+  return Object.values(g).map(o => {
+    const mine = locks.filter(l => (l.debtor === o.x && l.creditor === o.y) || (l.debtor === o.y && l.creditor === o.x));
+    const paid = mine.reduce((s, l) => s + (l.debtor === o.x ? +l.cents : -l.cents), 0);   // 正：x 已經付給 y
+    const net = o.xy - o.yx - paid, last = mine.slice().sort((p, q) => String(q.locked_at).localeCompare(String(p.locked_at)))[0], xo = net >= 0;
+    return { from: xo ? o.x : o.y, to: xo ? o.y : o.x, cents: Math.abs(net), items: o.items, cur: c, a: o.x, b: o.y, locked: mine.reduce((s, l) => s + +l.cents, 0),
+      lockedAt: last && last.locked_at, lockFrom: last ? last.debtor : o.x, lockTo: last ? last.creditor : o.y };
+  }).filter(t => t.cents > 0 || t.locked > 0);
 }
 function viewSt() {
   const head = `<h4 class="text-xs font-bold text-slate-700 flex items-center justify-between"><span class="flex items-center gap-1"><i class="fa-solid fa-scale-balanced text-amber-600"></i> 智慧結算建議與還款確認</span><span class="text-[9px] text-slate-400 font-normal">付款人勾「已付款」、收款人勾「已收款」</span></h4>`;
@@ -341,16 +354,17 @@ function viewSt() {
   const groups = dc() === 'SPLIT' ? ['TWD', 'JPY'].map(c => [c, ex.filter(e => e.currency === c)]) : [[dc(), ex]];
   const mine = L.members.filter(n => links()[n] === user.id);
   const note = multi() ? (mine.length ? `<p class="text-[10px] text-slate-500">你的身分：<b>${mine.map(esc).join('、')}</b>，只能勾選自己的欄位。</p>` : '<p class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">你的帳號還沒對應到任何成員名稱，目前不能勾選。請擁有者到「設定」的「成員與帳號對應」處理。</p>') : '';
-  return `<div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">${head}${note}<div class="space-y-1.5 text-[11px]">${groups.map(([c, list]) => stBlock(list, c, groups.length > 1)).join('')}</div><p class="text-[9px] text-slate-400">金額或幣別變動後，舊的確認會自動失效，需要重新勾選。</p></div>`;
+  return `<div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">${head}${note}<div class="space-y-1.5 text-[11px]">${groups.map(([c, list]) => stBlock(list, c, groups.length > 1)).join('')}</div><p class="text-[9px] text-slate-400">雙方都確認後，這筆金額會鎖定結清；之後新增花費，只需要針對新增的差額重新確認。確認到一半時金額若變動，該筆確認會失效。</p></div>`;
 }
 function stBlock(list, c, multiCur) {
-  const ts = pairs(list, c), F = n => fmt(n / 100, c), cname = c === 'JPY' ? '日圓' : '台幣';
+  const all = pairs(list, c), ts = all.filter(t => t.cents > 0), settled = all.filter(t => !t.cents), F = n => fmt(n / 100, c), cname = c === 'JPY' ? '日圓' : '台幣';
   const rec = (k, r) => cf.find(x => x.key === k && x.role === r), keyOf = t => JSON.stringify([t.from, t.to, t.cents, c]);
-  const done = t => { const k = keyOf(t); return !!(rec(k, 'paid') && rec(k, 'received')); };
   const h = multiCur ? `<div class="font-bold text-slate-700 border-b border-slate-200 pb-1 pt-1">${cname}結算</div>` : '';
-  if (!ts.length) return h + '<p class="text-slate-400 text-center py-2">目前沒有待結算的分帳款項</p>';
-  const total = ts.reduce((s, t) => s + t.cents, 0), open = ts.filter(t => !done(t)).reduce((s, t) => s + t.cents, 0), sum = {}, by = {};
+  if (!all.length) return h + '<p class="text-slate-400 text-center py-2">目前沒有待結算的分帳款項</p>';
+  const open = ts.reduce((s, t) => s + t.cents, 0), total = open + all.reduce((s, t) => s + t.locked, 0), sum = {}, by = {};
   ts.forEach(t => { (sum[t.from] = sum[t.from] || { pay: 0, recv: 0 }).pay += t.cents; (sum[t.to] = sum[t.to] || { pay: 0, recv: 0 }).recv += t.cents; (by[t.from] = by[t.from] || []).push(t); });
+  const unlock = t => isOwner() ? `<button class="text-[10px] text-red-500 underline whitespace-nowrap" data-a="${esc(t.a)}" data-b="${esc(t.b)}" data-c="${c}" onclick="unlockPair(this)">解除鎖定</button>` : '';
+  const lockNote = t => `<p class="text-[9px] text-emerald-600 mt-0.5">✓ 另有 ${F(t.locked)} ${t.lockedAt ? '於' + fdt(t.lockedAt) : ''}雙方確認而鎖定結清，不會再被取消 ${unlock(t)}</p>`;
   const box = (t, r, label, who) => {
     const k = keyOf(t), x = rec(k, r), can = canConfirm(who);
     return `<label class="flex items-center gap-1 ${can ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'}" title="${can ? '' : esc('只有「' + who + '」本人可以勾選')}"><input type="checkbox" data-k="${esc(k)}" data-r="${r}" data-w="${esc(who)}" ${x ? 'checked' : ''} ${can ? '' : 'disabled'} onchange="toggleCf(this)" class="w-4 h-4 accent-amber-600"><span class="font-bold">${label}</span><span class="text-[9px] text-slate-400">（由${r === 'paid' ? '付款人' : '收款人'} ${esc(who)} 確認${x ? '・' + fdt(x.created_at) : ''}）</span></label>`;
@@ -360,15 +374,16 @@ function stBlock(list, c, multiCur) {
   Object.keys(by).sort().forEach(d => {
     html += `<div class="border border-slate-200 rounded-lg overflow-hidden"><div class="bg-slate-100 px-2 py-1 font-bold text-slate-700 flex justify-between"><span>${esc(d)} 應付</span><span>${F(sum[d].pay)}</span></div>`;
     by[d].sort((a, b) => a.to.localeCompare(b.to)).forEach(t => {
-      const k = keyOf(t), p = rec(k, 'paid'), r = rec(k, 'received'), both = !!(p && r);
+      const k = keyOf(t), p = rec(k, 'paid'), r = rec(k, 'received');
       const back = line(t, t.to, t.from), detail = [line(t, t.from, t.to), back].filter(Boolean).join('<br>') + (back ? '<br>→ 互相抵銷後如上' : '');
-      const status = both ? '<span class="text-emerald-600 font-bold">✓ 雙方已互相確認，已結清</span>' : p ? '<span class="text-amber-600">付款人已標記付款，等待收款人確認已收款</span>' : r ? '<span class="text-amber-600">收款人已標記收款，等待付款人確認已付款</span>' : '';
-      html += `<div class="px-2 py-1.5 border-t border-slate-100 ${both ? 'bg-emerald-50/70' : ''}"><div class="flex items-center justify-between"><span class="${both ? 'line-through text-slate-400' : 'font-bold text-slate-800'}">${esc(t.from)} 需支付給 ${esc(t.to)}</span><span class="font-bold text-emerald-700 whitespace-nowrap">${F(t.cents)}</span></div>
+      const status = p ? '<span class="text-amber-600">付款人已標記付款，等待收款人確認已收款</span>' : r ? '<span class="text-amber-600">收款人已標記收款，等待付款人確認已付款</span>' : '';
+      html += `<div class="px-2 py-1.5 border-t border-slate-100"><div class="flex items-center justify-between"><span class="font-bold text-slate-800">${esc(t.from)} 需支付給 ${esc(t.to)}</span><span class="font-bold text-emerald-700 whitespace-nowrap">${F(t.cents)}</span></div>
       <div class="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-[11px] text-slate-700">${box(t, 'paid', '已付款', t.from)}${box(t, 'received', '已收款', t.to)}</div>
-      ${status ? `<p class="text-[10px] mt-0.5">${status}</p>` : ''}${detail ? `<p class="text-[9px] text-slate-400 leading-relaxed">${detail}</p>` : ''}</div>`;
+      ${status ? `<p class="text-[10px] mt-0.5">${status}</p>` : ''}${detail ? `<p class="text-[9px] text-slate-400 leading-relaxed">${detail}</p>` : ''}${t.locked ? lockNote(t) : ''}</div>`;
     });
     html += '</div>';
   });
+  if (settled.length) html += '<div class="border border-emerald-200 rounded-lg overflow-hidden"><div class="bg-emerald-50 px-2 py-1 font-bold text-emerald-700">✓ 已結清（雙方確認鎖定）</div>' + settled.map(t => `<div class="px-2 py-1.5 border-t border-emerald-100 flex items-center justify-between gap-2"><span class="text-slate-500 min-w-0">${esc(t.lockFrom)} → ${esc(t.lockTo)}${t.lockedAt ? '・' + fdt(t.lockedAt) : ''}</span><span class="flex items-center gap-2"><span class="font-bold text-emerald-700 whitespace-nowrap">${F(t.locked)}</span>${unlock(t)}</span></div>`).join('') + '</div>';
   html += '<div class="border border-slate-200 rounded-lg overflow-hidden"><div class="bg-slate-100 px-2 py-1 font-bold text-slate-700">每人收支總表</div>' + Object.keys(sum).sort().map(n => { const v = sum[n], net = v.recv - v.pay; return `<div class="px-2 py-1 border-t border-slate-100 flex justify-between"><span class="font-bold">${esc(n)}</span><span class="text-[10px] text-slate-500">應付 ${F(v.pay)}｜應收 ${F(v.recv)}</span><span class="font-bold ${net > 0 ? 'text-emerald-600' : net < 0 ? 'text-red-500' : 'text-slate-400'}">${net > 0 ? '+' : ''}${F(net)}</span></div>`; }).join('') + '</div>';
   return html;
 }
@@ -377,6 +392,11 @@ async function toggleCf(el) {
   const row = { ledger_id: L.id, key: el.dataset.k, role: el.dataset.r };
   const { error } = el.checked ? await sb.from('settlements').insert(row) : await sb.from('settlements').delete().match(row);
   if (error) { el.checked = !el.checked; toast(error.message, 1); } load();
+}
+async function unlockPair(el) {
+  const { a, b, c } = el.dataset; if (!confirm(`解除「${a}」與「${b}」之間已鎖定的結清紀錄？解除後這些金額會重新變成待結算。`)) return;
+  for (const [d, k] of [[a, b], [b, a]]) { const { error } = await sb.from('settlement_locks').delete().match({ ledger_id: L.id, currency: c, debtor: d, creditor: k }); if (error) return toast(error.message, 1); }
+  toast('已解除鎖定'); load();
 }
 async function setLink(i, uid) {
   const l = { ...links() }, n = L.members[i];
@@ -453,7 +473,8 @@ async function buy(ev, id) {
   ev.preventDefault(); const f = new FormData(ev.target), i = sh.find(x => x.id === id), mode = f.get('mode'), parts = f.getAll('p');
   if (i.currency === 'JPY' && dc() !== 'SPLIT' && !rate()) return toast('含日圓花費，請先到設定頁設定匯率', 1);
   if (mode !== 'self' && !parts.length) return toast('請至少勾選一位分攤成員', 1);
-  const { data, error } = await sb.from('expenses').insert({ ledger_id: L.id, title: i.name + (+i.qty > 1 ? ' ×' + i.qty : ''), amount: i.amount, currency: i.currency, spent_on: f.get('date'), category: 'shopping', payer: f.get('payer'), split_mode: mode, participants: mode === 'self' ? [f.get('payer')] : parts, shopping_id: id, payment_method: f.get('pay'), card_name: f.get('pay') === 'card' ? (f.get('card').trim() || null) : null }).select('id').single();
+  const payer = await resolvePayer(f); if (!payer) return;
+  const { data, error } = await sb.from('expenses').insert({ ledger_id: L.id, title: i.name + (+i.qty > 1 ? ' ×' + i.qty : ''), amount: i.amount, currency: i.currency, spent_on: f.get('date'), category: 'shopping', payer, split_mode: mode, participants: mode === 'self' ? [payer] : parts, shopping_id: id, payment_method: f.get('pay'), card_name: f.get('pay') === 'card' ? (f.get('card').trim() || null) : null }).select('id').single();
   if (error) return toast(error.message, 1);
   const { error: e2 } = await sb.from('shopping_items').update({ bought: true, expense_id: data.id }).eq('id', id);
   if (e2) toast('花費已建立，但購物項目狀態更新失敗：' + e2.message, 1); closeModal(); load();
