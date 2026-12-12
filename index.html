@@ -175,7 +175,7 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
 
 <script>
 const $ = s => document.querySelector(s);
-const ICONS = { house: 'shelf', receipt: 'expense', 'bag-shopping': 'shopping', gear: 'settings', 'user-group': 'friends', 'user-circle': 'account' };
+const ICONS = { house: 'shelf', receipt: 'expense', 'bag-shopping': 'shopping', gear: 'settings', 'user-group': 'friends', 'user-circle': 'account', 'piggy-bank': 'piggy' };
 const ico = (n, px = 20, cls = '') => ICONS[n] ? `<img src="icons/${ICONS[n]}.png" alt="" draggable="false" class="inline-block object-contain flex-shrink-0 ${cls}" style="width:${px}px;height:${px}px">` : px >= 24 ? `<span class="inline-flex items-center justify-center flex-shrink-0 ${cls}" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .72)}px"><i class="fa-solid fa-${n}"></i></span>` : `<i class="fa-solid fa-${n} ${cls}"></i>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS = {food:'🍜 餐飲美食', transport:'🚃 交通運具', hotel:'🏡 住宿旅館', tickets:'🎡 門票娛樂', shopping:'🛍️ 購物伴手禮', other:'📎 其它雜項'};
