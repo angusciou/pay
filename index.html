@@ -176,7 +176,7 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
 <script>
 const $ = s => document.querySelector(s);
 const ICONS = { house: 'shelf', receipt: 'expense', 'bag-shopping': 'shopping', gear: 'settings', 'user-group': 'friends', 'user-circle': 'account' };
-const ico = (n, px = 20, cls = '') => ICONS[n] ? `<img src="icons/${ICONS[n]}.png" alt="" draggable="false" class="inline-block object-contain flex-shrink-0 ${cls}" style="width:${px}px;height:${px}px">` : `<i class="fa-solid fa-${n} ${cls}"></i>`;
+const ico = (n, px = 20, cls = '') => ICONS[n] ? `<img src="icons/${ICONS[n]}.png" alt="" draggable="false" class="inline-block object-contain flex-shrink-0 ${cls}" style="width:${px}px;height:${px}px">` : px >= 24 ? `<span class="inline-flex items-center justify-center flex-shrink-0 ${cls}" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .72)}px"><i class="fa-solid fa-${n}"></i></span>` : `<i class="fa-solid fa-${n} ${cls}"></i>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS = {food:'🍜 餐飲美食', transport:'🚃 交通運具', hotel:'🏡 住宿旅館', tickets:'🎡 門票娛樂', shopping:'🛍️ 購物伴手禮', other:'📎 其它雜項'};
 const MODES_BASIC = {normal:'均分模式 (付款人也參與分攤)', payer_excluded:'代墊模式 (付款人不需付錢，僅分攤人還款)', self:'自行付款 (付款人自己負擔，不產生欠款)'};
@@ -191,7 +191,7 @@ const customCats = () => (L && Array.isArray(L.custom_categories)) ? L.custom_ca
 const allCats = () => [...Object.keys(CATS), ...customCats()];
 const catLabel = k => CATS[k] || (/^\p{Extended_Pictographic}/u.test(k) ? k : '🏷️ ' + k);
 const EB = 'btn bg-[#6C8EAD] hover:bg-[#587A99]', PB = 'btn bg-[#D76A7E] hover:bg-[#BE5569]';
-let sb, user, collab = [], ledgers = [], L = null, ex = [], sh = [], cf = [], lk = [], friends = [], rec = [], tab = 'ex', fd = 'ALL', fcat = 'ALL', fp = 'ALL', sf = 'all', chart, ch, urls = {};
+let sb, user, collab = [], ledgers = [], L = null, ex = [], sh = [], cf = [], lk = [], friends = [], rec = [], pig = [], tab = 'ex', fd = 'ALL', fcat = 'ALL', fp = 'ALL', sf = 'all', chart, ch, urls = {};
 
 /* ---------- 工具 ---------- */
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -275,10 +275,11 @@ function netBarUpdate() {
   else if (pend) { t = `⏳ ${pend} 筆待同步…`; c = 'bg-[#6C8EAD]'; }
   el.className = t ? 'text-[11px] font-bold text-white text-center px-3 py-1.5 relative z-30 ' + c : 'hidden'; el.innerHTML = t;
 }
+const TBL = { expense: 'expenses', shopping: 'shopping_items', piggy: 'piggy_entries' };
 async function addRow(kind, row) {           // 新增花費 / 購物項目：連得上就直接寫入，連不上就先存本機
   const id = row.id || crypto.randomUUID(); row = { ...row, id };
   if (!off() && !offlineUser) {
-    const { error } = await sb.from(kind === 'expense' ? 'expenses' : 'shopping_items').insert(row);
+    const { error } = await sb.from(TBL[kind]).insert(row);
     if (!error) { netDown = false; return { id }; }
     if (!isNetErr(error)) return { error };
     netDown = true;
@@ -290,7 +291,7 @@ async function flushOutbox() {
   if (flushing || !sb || !user || off() || offlineUser) return; const mine = ob().filter(o => !o.failed); if (!mine.length) return;
   flushing = true; netBarUpdate(); let done = 0, failed = 0, stop = false;
   for (const o of mine) {
-    const { error } = await sb.from(o.kind === 'expense' ? 'expenses' : 'shopping_items').insert(o.row);
+    const { error } = await sb.from(TBL[o.kind] || 'expenses').insert(o.row);
     if (!error || error.code === '23505') { outbox = outbox.filter(x => x.id !== o.id); done++; }
     else if (isNetErr(error)) { stop = true; netDown = true; break; }
     else { o.failed = error.message; failed++; }
@@ -302,11 +303,13 @@ async function flushOutbox() {
 }
 async function retryOutbox() { outbox.forEach(o => { delete o.failed; }); await obSave(); flushOutbox(); }
 function mergePending() {                    // 把還沒同步的項目併進畫面資料
-  if (!L) return; const mine = ob().filter(o => o.lid === L.id), real = new Set(ex.concat(sh).filter(i => !i._pending).map(i => i.id));
+  if (!L) return; const mine = ob().filter(o => o.lid === L.id), real = new Set(ex.concat(sh, pig).filter(i => !i._pending).map(i => i.id));
   const mk = (o, x) => ({ ...x, ...o.row, created_at: new Date(o.at).toISOString(), _pending: true, _failed: o.failed || '' });
   const pe = mine.filter(o => o.kind === 'expense' && !real.has(o.id)).map(o => mk(o, {})), ps = mine.filter(o => o.kind === 'shopping' && !real.has(o.id)).map(o => mk(o, { bought: false, expense_id: null }));
   ex = pe.concat(ex.filter(e => !e._pending)).sort((a, b) => String(b.spent_on).localeCompare(String(a.spent_on)) || String(b.created_at).localeCompare(String(a.created_at)));
   sh = sh.filter(i => !i._pending).concat(ps);
+  const pp = mine.filter(o => o.kind === 'piggy' && !real.has(o.id)).map(o => mk(o, {}));
+  pig = pp.concat(pig.filter(e => !e._pending)).sort((a, b) => String(b.entry_on).localeCompare(String(a.entry_on)) || String(b.created_at).localeCompare(String(a.created_at)));
 }
 async function dropPending(id) { outbox = outbox.filter(o => o.id !== id); await obSave(); mergePending(); netBarUpdate(); render(); }
 async function editPending(id, row) { const op = outbox.find(o => o.id === id); if (op) { op.row = { ...op.row, ...row }; delete op.failed; await obSave(); } mergePending(); netBarUpdate(); render(); }
@@ -366,7 +369,7 @@ async function auth(e, signup) {
   if (signup && !r.data.session) { toast('註冊成功，請到信箱完成驗證後登入'); viewAuth(); }
 }
 async function saveNick(ev) {
-  ev.preventDefault(); const n = String(new FormData(ev.target).get('nick') || '').trim().slice(0, 20), btn = ev.target.querySelector('.sbtn');
+  ev.preventDefault(); const fd0 = new FormData(ev.target), n = String(fd0.get('nick') || '').trim().slice(0, 20), btn = ev.target.querySelector('.sbtn'), sync = fd0.get('sync') === '1';
   if (!n) return toast('暱稱不能空白', 1); if (n === nick()) return toast('暱稱沒有變更');
   if (off() || offlineUser) return toast('離線中無法修改暱稱，連線後再試', 1);
   btn.disabled = true;
@@ -375,7 +378,9 @@ async function saveNick(ev) {
   const r = await sb.auth.updateUser({ data: { nickname: n } });                            // 登入帳號本身的資料（本機顯示用）
   if (r.error) { user = { ...user, user_metadata: { ...(user.user_metadata || {}), nickname: n } }; toast('暱稱已更新，但帳號資料同步失敗，下次登入會再校正：' + emsg(r.error), 1); }
   else { if (r.data && r.data.user) user = r.data.user; toast('暱稱已更新'); }
-  rememberUser(user); acctModal(); if (L) { load(); }
+  rememberUser(user);
+  if (sync) { const y = await syncMyNames(n); if (y.ok) toast(`已同步更新 ${y.ok} 本手帳裡的成員名稱`); if (y.bad.length) toast('這些手帳沒有改成功：' + y.bad.join('；'), 1); }
+  acctModal(); if (L) { load(); }
 }
 function acctModal() {
   openModal('雲端帳號與手帳外觀', `<div class="space-y-3">
@@ -385,7 +390,7 @@ function acctModal() {
   </div>
   <form onsubmit="saveNick(event)" class="space-y-1"><label class="lbl">我的暱稱 <span class="font-normal text-[#808D98]">(共編夥伴看到的名字)</span></label>
     <div class="flex gap-1.5"><input name="nick" class="in min-w-0" maxlength="20" value="${esc(nick())}" required><button class="sbtn bg-[#6C8EAD] !px-4 flex-shrink-0">儲存</button></div>
-    <p class="text-[10px] text-[#808D98]">只會改你的暱稱；各手帳裡已經建好的成員名稱和帳號對應不受影響。</p></form>
+    <label class="flex items-start gap-1.5 text-[10px] text-[#5F6E7E] cursor-pointer"><input type="checkbox" name="sync" value="1" checked class="mt-0.5"><span>同步更新我在各手帳裡的成員名稱（所有帳目、分攤與還款確認都會一起改）。不勾選則只改暱稱。</span></label></form>
   <div class="space-y-1.5"><p class="font-bold text-[#4E5F70]">手帳個人化外觀</p>${imgRow('icon', '手帳小圖示', '頂欄與首頁的貼紙圖示，自動裁成正方形')}${imgRow('bg', '首頁背景圖', '自訂後會顯示專屬封面原圖')}<p class="text-[10px] text-[#808D98]">圖片會同步到你的帳號，在任何裝置登入後都會套用。</p></div>
   ${standalone() ? '' : `<button class="btn bg-[#D76A7E]" onclick="installApp()"><i class="fa-solid fa-download mr-1"></i>安裝到主畫面</button>`}
   <button class="btn bg-[#5F6E7E]" onclick="logout()">登出帳號</button>
@@ -491,23 +496,23 @@ async function inviteChecked(ev) {
 async function openLedger(id) {
   L = ledgers.find(l => l.id === id); tab = 'ex'; fd = fcat = fp = 'ALL'; sf = 'all'; urls = {};
   if (ch) sb.removeChannel(ch);
-  ch = sb.channel('l' + id); ['expenses', 'shopping_items', 'settlements', 'settlement_locks', 'recurring_rules'].forEach(t => ch.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: 'ledger_id=eq.' + id }, load));
+  ch = sb.channel('l' + id); ['expenses', 'shopping_items', 'settlements', 'settlement_locks', 'recurring_rules', 'piggy_entries'].forEach(t => ch.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: 'ledger_id=eq.' + id }, load));
   ch.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ledgers', filter: 'id=eq.' + id }, load);
   ch.subscribe(); $('#nav').classList.remove('hidden'); await load(); genRecurring();
 }
 let loadSeq = 0;
 async function load(ev) {
   if (!L) return; const my = ++loadSeq, lid = L.id, uid = user ? user.id : '', q = t => sb.from(t).select('*').eq('ledger_id', lid);
-  const res = (off() || offlineUser) ? null : await Promise.all([q('expenses').order('spent_on', { ascending: false }).order('created_at', { ascending: false }), q('shopping_items').order('created_at'), q('settlements'), sb.rpc('ledger_collaborators', { lid }), sb.from('ledgers').select('*').eq('id', lid).maybeSingle(), q('settlement_locks'), q('recurring_rules').order('created_at')]);
+  const res = (off() || offlineUser) ? null : await Promise.all([q('expenses').order('spent_on', { ascending: false }).order('created_at', { ascending: false }), q('shopping_items').order('created_at'), q('settlements'), sb.rpc('ledger_collaborators', { lid }), sb.from('ledgers').select('*').eq('id', lid).maybeSingle(), q('settlement_locks'), q('recurring_rules').order('created_at'), q('piggy_entries').order('entry_on', { ascending: false }).order('created_at', { ascending: false })]);
   if (my !== loadSeq || !L || L.id !== lid) return;
   const errs = res ? res.filter(r => r.error) : [], netFail = !res || errs.some(r => isNetErr(r.error));
   if (netFail) {
     netDown = true; const s = await kv.get('snap_' + uid + '_' + lid); if (my !== loadSeq || !L || L.id !== lid) return;
-    if (s) { ex = s.ex || []; sh = s.sh || []; cf = s.cf || []; lk = s.lk || []; collab = s.collab || []; rec = s.rec || []; if (s.L) Object.assign(L, s.L); }
+    if (s) { ex = s.ex || []; sh = s.sh || []; cf = s.cf || []; lk = s.lk || []; collab = s.collab || []; rec = s.rec || []; pig = s.pig || []; if (s.L) Object.assign(L, s.L); }
   } else {
     netDown = false; if (errs.length) toast('讀取失敗：' + errs[0].error.message, 1);
-    const [a, b, c, d, e, f, g] = res; ex = a.data || []; sh = b.data || []; cf = c.data || []; lk = f.data || []; collab = d.data || []; rec = g.data || []; if (e.data) Object.assign(L, e.data);
-    if (!errs.length) kv.set('snap_' + uid + '_' + lid, { L, ex, sh, cf, lk, collab, rec, at: Date.now() });
+    const [a, b, c, d, e, f, g, h] = res; ex = a.data || []; sh = b.data || []; cf = c.data || []; lk = f.data || []; collab = d.data || []; rec = g.data || []; pig = h.data || []; if (e.data) Object.assign(L, e.data);
+    if (!errs.length) kv.set('snap_' + uid + '_' + lid, { L, ex, sh, cf, lk, collab, rec, pig, at: Date.now() });
     const need = [...sh, ...ex].filter(i => i.image_path && !urls[i.image_path]).map(i => i.image_path);
     if (need.length) { try { const { data } = await sb.storage.from(BUCKET).createSignedUrls(need, 3600); (data || []).forEach(u => u.signedUrl && (urls[u.path] = u.signedUrl)); } catch {} }
     if (my !== loadSeq) return;
@@ -517,13 +522,105 @@ async function load(ev) {
   if (ev && ev.eventType && a0 && $('#app').contains(a0) && /^(INPUT|SELECT|TEXTAREA)$/.test(a0.tagName)) return;
   render();
 }
+/* ---------- 存錢筒（收入）：正數＝存入、負數＝取出 ---------- */
+const sgn = (n, c) => (n < 0 ? '−' : n > 0 ? '+' : '') + fmt(Math.abs(n), c);
+const pigNet = list => {                      // 淨額：分開計算時各幣別各一組，否則換算成結算幣別
+  if (dc() === 'SPLIT') return ['TWD', 'JPY'].map(c => [c, list.filter(e => e.currency === c).reduce((s, e) => s + +e.amount, 0)]).filter(x => x[1] !== 0);
+  return [[dc(), list.reduce((s, e) => s + conv(+e.amount, e.currency, dc()), 0)]];
+};
+function pigStr(list, abs) {
+  const parts = pigNet(list).map(([c, n]) => isNaN(n) ? null : (n < 0 && !abs ? '−' : '') + fmt(Math.abs(n), c));
+  return parts.includes(null) ? '需設定匯率' : parts.join(' ＋ ') || fmt(0, dc() === 'JPY' ? 'JPY' : 'TWD');
+}
+const pigNeg = list => pigNet(list).some(([, n]) => n < 0);
+function viewPg() {
+  const ins = pig.filter(e => +e.amount > 0), outs = pig.filter(e => +e.amount < 0).map(e => ({ ...e, amount: Math.abs(+e.amount) })), neg = pigNeg(pig);
+  return pageHead('piggy-bank', 'text-[#D76A7E]', '存錢筒', `<button onclick="pgForm()" class="sbtn bg-[#D76A7E] hover:bg-[#C45A6E]"><i class="fa-solid fa-plus mr-0.5"></i>存入／取出</button>`) +
+  `<div class="card text-center"><div class="washi-tape"></div><p class="text-[10px] text-[#808D98] pt-1">目前存款</p><p class="text-2xl font-black ${neg ? 'text-[#C85A5A]' : 'text-[#354354]'}">${pigStr(pig)}</p>
+  <div class="grid grid-cols-2 gap-2 mt-2.5"><div class="rounded-xl bg-[#EAF3F0] py-1.5"><p class="text-[10px] text-[#3F7566]">累計存入</p><p class="font-black text-[#3F7566]">${pigStr(ins, 1)}</p></div><div class="rounded-xl bg-[#FBE9EC] py-1.5"><p class="text-[10px] text-[#B04A5E]">累計取出</p><p class="font-black text-[#B04A5E]">${pigStr(outs, 1)}</p></div></div>
+  <div class="grid grid-cols-2 gap-2 mt-2.5"><button onclick="pgForm('',1)" class="btn bg-[#5E9C8A]">＋ 存入</button><button onclick="pgForm('',-1)" class="btn bg-[#D76A7E]">－ 取出</button></div></div>` +
+  (pig.length ? `<div class="space-y-1.5">${pig.map(e => `<div class="flex items-center gap-2 bg-[#FFFFFF] border-2 border-[#D6E2E9] rounded-2xl px-3 py-2" style="box-shadow:0 2px 0 #D6E2E9"><div class="min-w-0 flex-1 cursor-pointer" onclick="pgForm('${e.id}')"><p class="font-black text-[#354354] text-xs truncate">${esc(e.note || (+e.amount > 0 ? '存入' : '取出'))}${pendTag(e)}</p><p class="text-[10px] text-[#808D98] truncate">${e.entry_on}${e.member ? ' ｜ ' + esc(dn(e.member)) : ''}</p></div><span class="font-black whitespace-nowrap ${+e.amount > 0 ? 'text-[#3F9A7F]' : 'text-[#C85A5A]'}">${sgn(+e.amount, e.currency)}</span><button onclick="delPg('${e.id}')" class="text-[#B6C2CD] hover:text-[#C85A5A] p-1" title="刪除"><i class="fa-solid fa-trash-can"></i></button></div>`).join('')}</div>`
+    : '<p class="text-center text-[#808D98] py-8">還沒有紀錄，按上方「存入」或「取出」開始</p>');
+}
+function pgForm(id, sign) {
+  const e = pig.find(x => x.id === id) || {}, me = Object.entries(links()).find(([, u]) => u === (user && user.id)), who = e.member || (me ? me[0] : L.members[0]) || '';
+  const sg = e.amount ? (+e.amount < 0 ? 'out' : 'in') : (sign < 0 ? 'out' : 'in'), names = [...new Set([...L.members, who].filter(Boolean))];
+  openModal(id ? '編輯存錢筒紀錄' : '存錢筒：存入／取出', `<form class="space-y-2.5" onsubmit="savePg(event,'${id || ''}')">
+  <input type="hidden" name="sign" value="${sg}">
+  <div class="grid grid-cols-2 gap-2"><button type="button" data-pg="in" onclick="pgSign(this.form,'in')">＋ 存入</button><button type="button" data-pg="out" onclick="pgSign(this.form,'out')">－ 取出</button></div>
+  <div><label class="lbl">金額 <span class="font-normal text-[#808D98]">(正數＝存入，負數＝取出)</span></label><div class="flex gap-1"><input name="amount" type="number" step="any" inputmode="decimal" class="in min-w-0" placeholder="例: 500 或 -200" value="${e.amount ?? ''}" required oninput="pgInput(this.form)">${curSel(e.currency)}</div><p id="pg-hint" class="mt-1"></p></div>
+  <div class="grid grid-cols-2 gap-2"><div><label class="lbl">日期</label><input name="date" type="date" class="in" value="${e.entry_on || today()}" required></div><div><label class="lbl">誰存的／取的</label><select name="member" class="in bg-[#F3F7FB]">${names.map(n => `<option value="${esc(n)}" ${n === who ? 'selected' : ''}>${esc(dn(n))}</option>`).join('')}</select></div></div>
+  <div><label class="lbl">備註 <span class="font-normal text-[#808D98]">(選填)</span></label><input name="note" class="in" maxlength="80" placeholder="例: 零錢、紅包、買飲料取出" value="${esc(e.note || '')}"></div>
+  <button class="${EB}">${id ? '儲存修改' : '記錄'}</button></form>`, 'piggy-bank');
+  setTimeout(() => { const f = document.querySelector('form[onsubmit^="savePg"]'); if (f) { f.dataset.pv = f.amount.value; pgSync(f); } }, 0);
+}
+function pgSync(f) {                          // 依目前金額的正負，更新按鈕狀態與提示
+  const v = parseFloat(f.amount.value), s = f.sign.value, h = f.querySelector('#pg-hint');
+  f.querySelectorAll('[data-pg]').forEach(b => { const on = b.dataset.pg === s; b.className = 'py-2 rounded-xl font-black border-2 ' + (on ? (s === 'in' ? 'bg-[#5E9C8A] text-white border-[#5E9C8A]' : 'bg-[#D76A7E] text-white border-[#D76A7E]') : 'bg-[#FFFFFF] text-[#8C98A3] border-[#D6E2E9]'); });
+  if (!h) return; const has = Number.isFinite(v) && v !== 0;
+  h.className = 'text-[11px] font-bold ' + (!has ? 'text-[#808D98]' : v < 0 ? 'text-[#C85A5A]' : 'text-[#3F7566]');
+  h.textContent = has ? (v < 0 ? '➜ 取出 ' : '➜ 存入 ') + fmt(Math.abs(v), f.currency.value) : '正數＝存入、負數＝取出';
+}
+function pgSign(f, s) { f.sign.value = s; const v = parseFloat(f.amount.value); if (Number.isFinite(v) && v !== 0) f.amount.value = s === 'out' ? -Math.abs(v) : Math.abs(v); f.dataset.pv = f.amount.value; pgSync(f); }
+function pgInput(f) {                         // 輸入時：打負號就視為取出；選了「取出」後直接打正數會自動變負數
+  const v = parseFloat(f.amount.value), prev = parseFloat(f.dataset.pv);
+  if (Number.isFinite(v) && v !== 0) {
+    if (v < 0) f.sign.value = 'out';
+    else if (f.sign.value === 'out') { if (Number.isFinite(prev) && prev < 0) f.sign.value = 'in'; else f.amount.value = String(-v); }
+  }
+  f.dataset.pv = f.amount.value; pgSync(f);
+}
+document.addEventListener('change', ev => { const f = ev.target && ev.target.form; if (f && f.querySelector && ev.target.name === 'currency' && f.querySelector('#pg-hint')) pgSync(f); });
+async function savePg(ev, id) {
+  ev.preventDefault(); const f = new FormData(ev.target), old = pig.find(x => x.id === id), btn = ev.target.querySelector('.btn');
+  let amt = Math.round(parseFloat(f.get('amount')) * 100) / 100;
+  if (!Number.isFinite(amt) || amt === 0 || Math.abs(amt) >= 1e12) return toast('請輸入不是 0 的金額（正數存入、負數取出）', 1);
+  if (f.get('sign') === 'out' && amt > 0) amt = -amt;
+  const row = { ledger_id: L.id, amount: amt, currency: f.get('currency'), entry_on: f.get('date'), member: f.get('member') || null, note: String(f.get('note') || '').trim().slice(0, 80) || null };
+  if (old && !old._pending && off()) return toast('離線中無法修改已同步的紀錄，連線後再試', 1);
+  if (old && old._pending) { closeModal(); return editPending(id, row); }
+  btn.disabled = true;
+  if (id) { const { error } = await sb.from('piggy_entries').update(row).eq('id', id); if (error) { btn.disabled = false; return toast(emsg(error), 1); } closeModal(); return load(); }
+  const r = await addRow('piggy', row); if (r.error) { btn.disabled = false; return toast(emsg(r.error), 1); }
+  closeModal(); if (r.queued) { toast('已先存在這台裝置，連線後會自動同步'); mergePending(); render(); } else load();
+}
+async function delPg(id) {
+  const e = pig.find(x => x.id === id); if (!e || !confirm(`刪除這筆${+e.amount > 0 ? '存入' : '取出'}紀錄（${sgn(+e.amount, e.currency)}）？`)) return;
+  if (e._pending) return dropPending(id);
+  if (off()) return toast('離線中無法刪除已同步的紀錄，連線後再試', 1);
+  const { error } = await sb.from('piggy_entries').delete().eq('id', id); if (error) return toast(emsg(error), 1); load();
+}
+
+/* ---------- 同步改名 ---------- */
+async function doRename(lid, oldN, newN) {   // 成功回傳 true，失敗回傳錯誤訊息
+  const { data, error } = await sb.rpc('rename_member', { lid, old_name: oldN, new_name: newN }); if (error) return emsg(error);
+  const l = ledgers.find(x => x.id === lid); if (l && data) Object.assign(l, data); if (L && L.id === lid && data) Object.assign(L, data);
+  if (L && L.id === lid && fp === oldN) fp = 'ALL';
+  if (user) kv.set('ledgers_' + user.id, ledgers); return true;
+}
+async function syncMyNames(newName) {         // 把「我」在各手帳裡對應的成員名稱，一併改成新暱稱
+  let ok = 0; const bad = []; let cur = false;
+  for (const l of ledgers.slice()) {
+    const mine = Object.entries(l.member_links || {}).filter(([, u]) => u === user.id).map(([n]) => n); if (!mine.length || mine[0] === newName) continue;
+    const r = await doRename(l.id, mine[0], newName); if (r === true) { ok++; if (L && L.id === l.id) cur = true; } else bad.push(`「${l.title}」${r}`);
+  }
+  if (cur) await load(); return { ok, bad };
+}
+async function renameMember(i) {
+  const old = L.members[i]; if (old === undefined) return;
+  if (off() || offlineUser) return toast('離線中無法改名，連線後再試', 1);
+  const n = prompt(`把成員「${old}」改名為：（會同時更新所有帳目、分攤與還款確認）`, old); if (n === null) return;
+  const nn = n.trim().slice(0, 20); if (!nn || nn === old) return;
+  const r = await doRename(L.id, old, nn); if (r !== true) return toast(r, 1); toast('已改名'); await load();
+}
+
 function setTab(t) { tab = t; render(); window.scrollTo(0, 0); }
 function render() {
   if (!L) return; if (chart) { chart.destroy(); chart = null; }
-  const tabs = [['home', 'house', '書櫃'], ['ex', 'receipt', '花費記帳'], ['sh', 'bag-shopping', '購物清單'], ['cfg', 'gear', '手帳設定']];
-  $('#nav').innerHTML = tabs.map(([k, i, n]) => `<button onclick="${k === 'home' ? 'goHome()' : `setTab('${k}')`}" aria-current="${tab === k ? 'page' : 'false'}" class="nav-btn flex flex-col items-center gap-0.5 px-3.5 py-1 rounded-2xl text-[10px] font-bold ${tab === k ? 'nav-active text-[#D76A7E]' : 'text-[#8C98A3] hover:text-[#4E5F70]'}">${ico(i, 28, 'text-sm')}<span>${n}</span></button>`).join('');
+  const tabs = [['home', 'house', '書櫃'], ['ex', 'receipt', '花費記帳'], ['sh', 'bag-shopping', '購物清單'], ['pg', 'piggy-bank', '存錢筒'], ['cfg', 'gear', '手帳設定']];
+  $('#nav').innerHTML = tabs.map(([k, i, n]) => `<button onclick="${k === 'home' ? 'goHome()' : `setTab('${k}')`}" aria-current="${tab === k ? 'page' : 'false'}" class="nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-2xl text-[10px] font-bold ${tab === k ? 'nav-active text-[#D76A7E]' : 'text-[#8C98A3] hover:text-[#4E5F70]'}">${ico(i, 28, 'text-sm')}<span>${n}</span></button>`).join('');
   hdr(L.title, `${L.members.length} 位成員${+L.budget ? ' ・預算 ' + fmt(L.budget, 'TWD') : ''}`);
-  $('#app').innerHTML = { ex: viewEx, sh: viewSh, cfg: viewCfg }[tab]();
+  $('#app').innerHTML = { ex: viewEx, sh: viewSh, pg: viewPg, cfg: viewCfg }[tab]();
   if (tab === 'ex') drawChart(); if (tab === 'cfg') loadCollab(); netBarUpdate();
 }
 const pageHead = (icon, color, title, btn) => `<div class="flex items-center justify-between bg-[#FFFFFF] px-3.5 py-2.5 rounded-2xl border-2 border-[#D6E2E9]" style="box-shadow:0 2px 0 #D6E2E9"><h2 class="text-sm font-black text-[#354354] flex items-center gap-1.5">${ico(icon, 26, color)} ${title}</h2>${btn || ''}</div>`;
@@ -1026,7 +1123,7 @@ function viewCfg() {
   <button class="${EB}">儲存設定</button></form>
   <div class="card"><h4 class="text-xs font-black text-[#354354] mb-2">${ico('user-group', 22, 'mr-1')} 共編夥伴</h4><div id="collab" class="space-y-1.5 mb-2.5">載入中…</div>${isOwner() ? `<form class="flex gap-2" onsubmit="addCollab(event)"><input name="e" type="email" class="in" placeholder="對方註冊的 Email" required><button class="sbtn bg-[#6FA3C7] !px-3.5">邀請</button></form>${(fp => fp ? `<form class="mt-2.5 space-y-1.5" onsubmit="inviteChecked(event)">${fp}<button class="sbtn bg-[#6FA3C7] !px-3.5">邀請勾選的好友</button></form>` : '')(friendPicker(collab.map(u => String(u.email).toLowerCase())))}` : ''}</div>
   <div class="card"><h4 class="text-xs font-black text-[#354354] mb-1"><i class="fa-solid fa-link text-[#6C8EAD] mr-1"></i> 成員與帳號對應</h4><p class="text-[10px] text-[#808D98] mb-2">對應後，還款確認只有本人帳號能勾選自己的欄位。${isOwner() ? '' : '（僅擁有者可修改）'}</p>
-  ${L.members.map((m, i) => `<div class="flex items-center justify-between gap-2 py-1 border-b border-dashed border-[#E3ECF3] last:border-0"><span class="truncate font-bold text-[#354354]">${esc(dn(m))}</span><select class="border border-[#D6E2E9] rounded-xl px-2 py-1 bg-[#F3F7FB] w-40" ${isOwner() ? '' : 'disabled'} onchange="setLink(${i},this.value)"><option value="">未對應</option>${collab.map(u => `<option value="${u.user_id}" ${links()[m] === u.user_id ? 'selected' : ''}>${esc(u.nickname || u.email)}</option>`).join('')}</select></div>`).join('') || '<p class="text-[#808D98]">尚無成員</p>'}</div>
+  ${L.members.map((m, i) => `<div class="flex items-center justify-between gap-2 py-1 border-b border-dashed border-[#E3ECF3] last:border-0"><span class="truncate font-bold text-[#354354] flex items-center gap-1">${esc(dn(m))}${isOwner() || links()[m] === user.id ? `<button onclick="renameMember(${i})" class="text-[#8C98A3] hover:text-[#6C8EAD] px-1" title="改名"><i class="fa-solid fa-pen text-[10px]"></i></button>` : ''}</span><select class="border border-[#D6E2E9] rounded-xl px-2 py-1 bg-[#F3F7FB] w-40" ${isOwner() ? '' : 'disabled'} onchange="setLink(${i},this.value)"><option value="">未對應</option>${collab.map(u => `<option value="${u.user_id}" ${links()[m] === u.user_id ? 'selected' : ''}>${esc(u.nickname || u.email)}</option>`).join('')}</select></div>`).join('') || '<p class="text-[#808D98]">尚無成員</p>'}</div>
   <div class="card"><h4 class="text-xs font-black text-[#354354] mb-1"><i class="fa-solid fa-tags text-[#5E9C8A] mr-1"></i> 自訂花費分類貼紙</h4><p class="text-[10px] text-[#808D98] mb-2">新增的分類全部共編者都能選。刪除只會從選單移除，已記的花費不受影響。</p>
   <div class="flex flex-wrap gap-1.5 mb-2.5">${Object.values(CATS).map(t => `<span class="px-2.5 py-1 rounded-full bg-[#EEF3F8] text-[#5F6E7E] border border-[#D6E2E9]">${esc(t)}</span>`).join('')}${customCats().map((k, i) => `<span class="px-2.5 py-1 rounded-full bg-[#EAF3F0] text-[#3F7566] border border-[#CBE3DC] flex items-center gap-1 font-bold">${esc(catLabel(k))}<button onclick="delCat(${i})" class="text-[#8DB5A8] hover:text-[#C85A5A]" title="刪除">✕</button></span>`).join('')}</div>
   <form class="flex gap-2" onsubmit="addCatForm(event)"><input name="c" class="in" maxlength="12" placeholder="例: 🍺 居酒屋" required><button class="sbtn bg-[#5E9C8A] !px-3.5">新增</button></form></div>
