@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="生活手帳">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="icon-180.png">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -832,7 +833,7 @@ async function resetImg(kind) { if (await saveImg(kind, null)) toast('已還原�
 function applyUI() {
   const i = ui('icon');
   $('#h-logo').innerHTML = i ? `<img src="${i}" class="w-full h-full object-cover">` : '<i class="fa-solid fa-book-open"></i>';
-  $('link[rel=icon]').href = i || 'icon-192.png';
+  $('link[rel=icon]').href = i || 'favicon-64.png';
 }
 applyUI();
 

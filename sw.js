@@ -1,6 +1,6 @@
 // 更新網頁後，把版本號 +1，使用者下次開啟就會換成新版
-const VER = 'ledger-v8';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const VER = 'ledger-v9';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-64.png', './favicon.ico'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
