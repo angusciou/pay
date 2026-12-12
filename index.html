@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>生活手帳 - 記帳與分帳</title>
-<meta name="theme-color" content="#8C583A">
+<meta name="theme-color" content="#E9EFF6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="生活手帳">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -23,33 +23,33 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
 </script>
 <style type="text/tailwindcss">
   :root {
-    --paper-bg: #FAF6EE;
-    --paper-card: #FFFDF9;
-    --ink-main: #4A3B32;
-    --ink-sub: #8C7A6B;
-    --border-soft: #E6DCCB;
-    --caramel: #9C6644;
-    --matcha: #6A8D6D;
-    --sakura: #D67A84;
+    --paper-bg: #E9EFF6;
+    --paper-card: #FFFFFF;
+    --ink-main: #354354;
+    --ink-sub: #808D98;
+    --border-soft: #D6E2E9;
+    --caramel: #D76A7E;
+    --matcha: #5E9C8A;
+    --sakura: #D76A7E;
   }
   body {
     font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
     -webkit-tap-highlight-color: transparent;
     background-color: var(--paper-bg);
-    background-image: radial-gradient(#DFD3C3 1px, transparent 1px);
+    background-image: radial-gradient(#D8E0E7 1px, transparent 1px);
     background-size: 16px 16px;
     color: var(--ink-main);
   }
   ::-webkit-scrollbar { width: 4px; height: 4px; }
-  ::-webkit-scrollbar-thumb { background: rgba(140, 110, 88, .25); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb { background: rgba(100, 125, 150, .25); border-radius: 99px; }
 
   /* 手帳卡片與縫線邊框 */
   .card {
-    @apply bg-[#FFFDF9] rounded-2xl border-2 border-[#E6DCCB] p-3.5 relative;
-    box-shadow: 0 3px 0 #E6DCCB;
+    @apply bg-[#FFFFFF] rounded-2xl border-2 border-[#D6E2E9] p-3.5 relative;
+    box-shadow: 0 3px 0 #D6E2E9;
   }
   .card-dashed {
-    @apply bg-[#FFFDF9] rounded-2xl border-2 border-dashed border-[#DFD3C3] p-3.5 relative;
+    @apply bg-[#FFFFFF] rounded-2xl border-2 border-dashed border-[#D8E0E7] p-3.5 relative;
   }
 
   /* 紙膠帶裝飾條 */
@@ -62,47 +62,47 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
     height: 16px;
     background: repeating-linear-gradient(
       45deg,
-      rgba(235, 189, 134, 0.55),
-      rgba(235, 189, 134, 0.55) 6px,
-      rgba(255, 248, 236, 0.75) 6px,
-      rgba(255, 248, 236, 0.75) 12px
+      rgba(160, 190, 215, 0.55),
+      rgba(160, 190, 215, 0.55) 6px,
+      rgba(255, 255, 255, 0.75) 6px,
+      rgba(255, 255, 255, 0.75) 12px
     );
-    border-left: 1px dashed rgba(180, 140, 100, 0.35);
-    border-right: 1px dashed rgba(180, 140, 100, 0.35);
+    border-left: 1px dashed rgba(120, 150, 180, 0.35);
+    border-right: 1px dashed rgba(120, 150, 180, 0.35);
     pointer-events: none;
     z-index: 5;
   }
   .washi-matcha {
     background: repeating-linear-gradient(
       -45deg,
-      rgba(138, 177, 140, 0.45),
-      rgba(138, 177, 140, 0.45) 6px,
-      rgba(255, 253, 249, 0.75) 6px,
-      rgba(255, 253, 249, 0.75) 12px
+      rgba(120, 176, 160, 0.45),
+      rgba(120, 176, 160, 0.45) 6px,
+      rgba(255, 255, 255, 0.75) 6px,
+      rgba(255, 255, 255, 0.75) 12px
     );
   }
   .washi-sakura {
     background: repeating-linear-gradient(
       45deg,
-      rgba(230, 149, 157, 0.45),
-      rgba(230, 149, 157, 0.45) 6px,
-      rgba(255, 253, 249, 0.75) 6px,
-      rgba(255, 253, 249, 0.75) 12px
+      rgba(235, 150, 165, 0.45),
+      rgba(235, 150, 165, 0.45) 6px,
+      rgba(255, 255, 255, 0.75) 6px,
+      rgba(255, 255, 255, 0.75) 12px
     );
   }
 
   /* 輸入框與標籤 */
   .in {
-    @apply w-full border-2 border-[#E6DCCB] rounded-xl px-2.5 py-1.5 outline-none bg-[#FFFCF7] text-[#4A3B32] focus:border-[#9C6644] transition-colors;
+    @apply w-full border-2 border-[#D6E2E9] rounded-xl px-2.5 py-1.5 outline-none bg-[#F8FAFD] text-[#354354] focus:border-[#D76A7E] transition-colors;
   }
   .lbl {
-    @apply block font-bold text-[#6E5646] mb-1 text-[11px];
+    @apply block font-bold text-[#4E5F70] mb-1 text-[11px];
   }
 
   /* 手帳貼紙感按鈕 */
   .btn {
     @apply w-full text-white font-bold py-2.5 rounded-xl transition-transform active:translate-y-0.5 disabled:opacity-60;
-    box-shadow: 0 3px 0 rgba(74, 59, 50, 0.22);
+    box-shadow: 0 3px 0 rgba(53, 67, 84, 0.22);
   }
   .sbtn {
     @apply text-white text-[11px] px-3 py-1 rounded-full font-bold whitespace-nowrap transition-transform active:scale-95 shadow-sm;
@@ -112,33 +112,33 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
   }
 </style>
 </head>
-<body class="h-full text-[#4A3B32] text-xs flex flex-col justify-between overflow-x-hidden">
+<body class="h-full text-[#354354] text-xs flex flex-col justify-between overflow-x-hidden">
 
 <!-- 頂部牛皮紙標題欄 -->
-<header class="relative z-30 bg-[#FFFDF9]/95 backdrop-blur-sm border-b-2 border-[#E6DCCB] px-3.5 py-2.5 flex items-center justify-between flex-shrink-0">
+<header class="relative z-30 bg-[#FFFFFF]/95 backdrop-blur-sm border-b-2 border-[#D6E2E9] px-3.5 py-2.5 flex items-center justify-between flex-shrink-0">
   <div class="flex items-center space-x-2.5 min-w-0 cursor-pointer group" onclick="goHome()">
-    <div id="h-logo" class="bg-[#9C6644] text-[#FFFDF9] w-8 h-8 rounded-2xl border-2 border-[#E6DCCB] overflow-hidden flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0 group-hover:rotate-6 transition-transform">
+    <div id="h-logo" class="bg-[#D76A7E] text-[#FFFFFF] w-8 h-8 rounded-2xl border-2 border-[#D6E2E9] overflow-hidden flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0 group-hover:rotate-6 transition-transform">
       <i class="fa-solid fa-book-open"></i>
     </div>
     <div class="min-w-0">
-      <h1 id="h-title" class="text-[13px] font-black truncate text-[#4A3B32] tracking-wide">生活手帳</h1>
-      <p id="h-sub" class="text-[10px] text-[#8C7A6B]">點擊返回手帳首頁</p>
+      <h1 id="h-title" class="text-[13px] font-black truncate text-[#354354] tracking-wide">生活手帳</h1>
+      <p id="h-sub" class="text-[10px] text-[#808D98]">點擊返回手帳首頁</p>
     </div>
   </div>
   <div class="flex items-center gap-1.5 flex-shrink-0 text-xs">
-    <button id="h-install" onclick="installApp()" class="hidden bg-[#9C6644] hover:bg-[#825234] text-white px-2.5 py-1 rounded-full font-bold shadow-sm">
+    <button id="h-install" onclick="installApp()" class="hidden bg-[#D76A7E] hover:bg-[#BE5569] text-white px-2.5 py-1 rounded-full font-bold shadow-sm">
       <i class="fa-solid fa-download mr-1"></i>安裝
     </button>
     <div id="h-btns" class="hidden items-center gap-1.5 flex-shrink-0 text-xs">
-      <button onclick="goHome()" class="bg-[#F5EFE6] hover:bg-[#EBE1D3] text-[#5C493C] px-2.5 py-1 rounded-full border border-[#DFD3C3] font-bold">
-        <i class="fa-solid fa-house text-[#9C6644] mr-1"></i>首頁
+      <button onclick="goHome()" class="bg-[#EEF3F8] hover:bg-[#DCE5EC] text-[#455566] px-2.5 py-1 rounded-full border border-[#D8E0E7] font-bold">
+        <i class="fa-solid fa-house text-[#D76A7E] mr-1"></i>首頁
       </button>
-      <button onclick="friendsModal()" class="bg-[#F5EFE6] hover:bg-[#EBE1D3] text-[#5C493C] w-7 h-7 rounded-full border border-[#DFD3C3] flex items-center justify-center" title="好友名單">
+      <button onclick="friendsModal()" class="bg-[#EEF3F8] hover:bg-[#DCE5EC] text-[#455566] w-7 h-7 rounded-full border border-[#D8E0E7] flex items-center justify-center" title="好友名單">
         <i class="fa-solid fa-user-group text-[#8E7DBE]"></i>
       </button>
-      <button onclick="acctModal()" class="bg-[#F5EFE6] hover:bg-[#EBE1D3] text-[#5C493C] w-7 h-7 rounded-full border border-[#DFD3C3] flex items-center justify-center relative" title="帳號與外觀">
-        <i class="fa-solid fa-user-circle text-[#6A8D6D]"></i>
-        <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#6A8D6D] border-2 border-[#FFFDF9]"></span>
+      <button onclick="acctModal()" class="bg-[#EEF3F8] hover:bg-[#DCE5EC] text-[#455566] w-7 h-7 rounded-full border border-[#D8E0E7] flex items-center justify-center relative" title="帳號與外觀">
+        <i class="fa-solid fa-user-circle text-[#5E9C8A]"></i>
+        <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#5E9C8A] border-2 border-[#FFFFFF]"></span>
       </button>
     </div>
   </div>
@@ -150,11 +150,11 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
 </main>
 
 <!-- 底部活頁標籤導覽列 -->
-<nav id="nav" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-sm border-t-2 border-[#E6DCCB] px-3 py-2 flex items-center justify-around text-[#9E8E7E] shadow-[0_-2px_10px_rgba(74,59,50,0.05)]"></nav>
+<nav id="nav" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-sm border-t-2 border-[#D6E2E9] px-3 py-2 flex items-center justify-around text-[#8C98A3] shadow-[0_-2px_10px_rgba(74,59,50,0.05)]"></nav>
 
 <!-- 彈出手帳小卡視窗 -->
-<div id="modal" class="hidden fixed inset-0 bg-[#4A3B32]/45 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()">
-  <div id="sheet" class="bg-[#FFFDF9] border-2 border-[#E6DCCB] rounded-3xl max-w-sm w-full p-4 shadow-xl relative text-xs max-h-[90vh] overflow-y-auto"></div>
+<div id="modal" class="hidden fixed inset-0 bg-[#354354]/45 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()">
+  <div id="sheet" class="bg-[#FFFFFF] border-2 border-[#D6E2E9] rounded-3xl max-w-sm w-full p-4 shadow-xl relative text-xs max-h-[90vh] overflow-y-auto"></div>
 </div>
 
 <!-- 浮動紙條提示 -->
@@ -167,14 +167,14 @@ const CATS = {food:'🍜 餐飲美食', transport:'🚃 交通運具', hotel:'�
 const MODES = {normal:'均分模式 (付款人也參與分攤)', payer_excluded:'代墊模式 (付款人不需付錢，僅分攤人還款)', self:'自行付款 (付款人自己負擔，不產生欠款)'};
 const MODE_SHORT = {normal:'均分', payer_excluded:'代墊', self:'自付'};
 /* 日式水彩低飽和配色 */
-const COLORS = ['#C88A55', '#6A8D6D', '#D67A84', '#729EA1', '#9B89B3', '#D9A760', '#8C7A6B'];
+const COLORS = ['#6C8EAD', '#D76A7E', '#7FB5D6', '#E3A5B0', '#8FB8A8', '#B3A4CF', '#9AA7B4'];
 const BUCKET = 'ledger-images';
 const safeImg = v => (typeof v === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : '';
-const TS = 'text-shadow:0 1px 4px rgba(55,40,30,.75),0 0 2px rgba(55,40,30,.5)';
+const TS = 'text-shadow:0 1px 4px rgba(30,45,65,.75),0 0 2px rgba(30,45,65,.5)';
 const customCats = () => (L && Array.isArray(L.custom_categories)) ? L.custom_categories : [];
 const allCats = () => [...Object.keys(CATS), ...customCats()];
 const catLabel = k => CATS[k] || (/^\p{Extended_Pictographic}/u.test(k) ? k : '🏷️ ' + k);
-const EB = 'btn bg-[#6A8D6D] hover:bg-[#5B7B5E]', PB = 'btn bg-[#D67A84] hover:bg-[#C26771]';
+const EB = 'btn bg-[#6C8EAD] hover:bg-[#587A99]', PB = 'btn bg-[#D76A7E] hover:bg-[#BE5569]';
 let sb, user, collab = [], ledgers = [], L = null, ex = [], sh = [], cf = [], lk = [], friends = [], tab = 'ex', fd = 'ALL', fcat = 'ALL', fp = 'ALL', sf = 'all', chart, ch, urls = {};
 
 /* ---------- 工具 ---------- */
@@ -196,12 +196,12 @@ const fdt = t => new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'n
 function toast(m, bad) {
   const t = $('#toast');
   t.textContent = m;
-  t.className = 'fixed top-3 left-1/2 -translate-x-1/2 z-[60] text-xs font-bold px-4 py-2 rounded-full text-white shadow-md border-2 border-white/40 ' + (bad ? 'bg-[#C85A5A]' : 'bg-[#6A8D6D]');
+  t.className = 'fixed top-3 left-1/2 -translate-x-1/2 z-[60] text-xs font-bold px-4 py-2 rounded-full text-white shadow-md border-2 border-white/40 ' + (bad ? 'bg-[#C85A5A]' : 'bg-[#5E9C8A]');
   clearTimeout(t._t);
   t._t = setTimeout(() => t.classList.add('hidden'), 2600);
 }
 function openModal(title, body, icon = 'pen-to-square') {
-  $('#sheet').innerHTML = `<div class="washi-tape"></div><button onclick="closeModal()" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-[#F5EFE6] text-[#8C7A6B] hover:text-[#4A3B32] flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button><h3 class="font-black text-[#4A3B32] mb-3 text-sm pt-1 flex items-center gap-1.5"><i class="fa-solid fa-${icon} text-[#9C6644]"></i>${title}</h3>${body}`;
+  $('#sheet').innerHTML = `<div class="washi-tape"></div><button onclick="closeModal()" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-[#EEF3F8] text-[#808D98] hover:text-[#354354] flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button><h3 class="font-black text-[#354354] mb-3 text-sm pt-1 flex items-center gap-1.5"><i class="fa-solid fa-${icon} text-[#D76A7E]"></i>${title}</h3>${body}`;
   $('#modal').classList.remove('hidden');
 }
 function closeModal() { $('#modal').classList.add('hidden'); }
@@ -216,18 +216,18 @@ function sumStr(list, div = 1) {
 }
 
 /* 手帳封面橫幅 */
-const banner = inner => `<div class="space-y-4 relative rounded-3xl p-4 overflow-hidden border-2 border-[#E6DCCB]" style="box-shadow:0 4px 0 #E6DCCB; background:${ui('bg') ? `url('${ui('bg')}') center/cover` : 'linear-gradient(160deg, #F4EAD5 0%, #EAD7B7 55%, #DFC6A2 100%)'}">
-  ${ui('bg') ? '' : '<div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/30 pointer-events-none"></div><div class="absolute -left-8 bottom-8 w-24 h-24 rounded-full bg-[#9C6644]/10 pointer-events-none"></div>'}
-  <div class="text-center space-y-1.5 relative z-10 pt-2 ${ui('bg') ? 'text-white' : 'text-[#4A3B32]'}" style="${ui('bg') ? TS : ''}">
-    <div class="w-16 h-16 bg-[#FFFDF9] text-[#9C6644] rounded-3xl border-2 border-[#DFD3C3] mx-auto flex items-center justify-center text-2xl shadow-sm overflow-hidden">
+const banner = inner => `<div class="space-y-4 relative rounded-3xl p-4 overflow-hidden border-2 border-[#D6E2E9]" style="box-shadow:0 4px 0 #D6E2E9; background:${ui('bg') ? `url('${ui('bg')}') center/cover` : 'linear-gradient(160deg, #E9EFF6 0%, #C9DAE8 55%, #B0C7D9 100%)'}">
+  ${ui('bg') ? '' : '<div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/30 pointer-events-none"></div><div class="absolute -left-8 bottom-8 w-24 h-24 rounded-full bg-[#D76A7E]/10 pointer-events-none"></div>'}
+  <div class="text-center space-y-1.5 relative z-10 pt-2 ${ui('bg') ? 'text-white' : 'text-[#354354]'}" style="${ui('bg') ? TS : ''}">
+    <div class="w-16 h-16 bg-[#FFFFFF] text-[#D76A7E] rounded-3xl border-2 border-[#D8E0E7] mx-auto flex items-center justify-center text-2xl shadow-sm overflow-hidden">
       ${ui('icon') ? `<img src="${ui('icon')}" class="w-full h-full object-cover">` : '<i class="fa-solid fa-book-open"></i>'}
     </div>
     <h2 class="text-lg font-black tracking-wider">生活手帳</h2>
-    <p class="text-[11px] ${ui('bg') ? 'text-white/90' : 'text-[#7D6857]'}">記下每一筆生活與旅行，輕鬆分帳不傷腦筋 ✿</p>
+    <p class="text-[11px] ${ui('bg') ? 'text-white/90' : 'text-[#5F6E7E]'}">記下每一筆生活與旅行，輕鬆分帳不傷腦筋 ✿</p>
   </div>
   <div class="space-y-3 pt-1 relative z-10">${inner}</div>
 </div>`;
-const wcard = 'bg-[#FFFDF9]/95 backdrop-blur-sm border-2 border-[#E6DCCB] p-4 rounded-2xl shadow-sm text-[#4A3B32] relative';
+const wcard = 'bg-[#FFFFFF]/95 backdrop-blur-sm border-2 border-[#D6E2E9] p-4 rounded-2xl shadow-sm text-[#354354] relative';
 
 /* ---------- 啟動與登入 ---------- */
 function cfg() { const c = window.SUPABASE_CONFIG || {}; return { url: c.url || localStorage.getItem('sb_url') || '', key: c.key || localStorage.getItem('sb_key') || '' }; }
@@ -242,20 +242,20 @@ async function init() {
 }
 function viewConfig() {
   $('#nav').classList.add('hidden'); hdr('生活手帳', '尚未連接雲端');
-  $('#app').innerHTML = banner(`<form class="${wcard} space-y-2.5" onsubmit="saveCfg(event)"><div class="washi-tape"></div><h3 class="font-bold text-sm"><i class="fa-solid fa-cloud text-[#9C6644] mr-1"></i>連接 Supabase</h3>
-  <p class="text-[10px] text-[#8C7A6B]">依 supabase_setup.sql 開頭的步驟建立專案，再貼上 Project URL 與 publishable key。</p>
+  $('#app').innerHTML = banner(`<form class="${wcard} space-y-2.5" onsubmit="saveCfg(event)"><div class="washi-tape"></div><h3 class="font-bold text-sm"><i class="fa-solid fa-cloud text-[#D76A7E] mr-1"></i>連接 Supabase</h3>
+  <p class="text-[10px] text-[#808D98]">依 supabase_setup.sql 開頭的步驟建立專案，再貼上 Project URL 與 publishable key。</p>
   <div><label class="lbl">Project URL</label><input name="u" class="in" placeholder="https://xxxx.supabase.co" required></div>
   <div><label class="lbl">publishable / anon key</label><input name="k" class="in" required></div><button class="${EB}">儲存並開始</button></form>`);
 }
 function saveCfg(e) { e.preventDefault(); const f = new FormData(e.target); localStorage.setItem('sb_url', f.get('u').trim()); localStorage.setItem('sb_key', f.get('k').trim()); location.reload(); }
 function viewAuth(signup) {
   $('#nav').classList.add('hidden'); hdr('生活手帳', '請先登入');
-  $('#app').innerHTML = banner(`<form class="${wcard} space-y-2.5" onsubmit="auth(event,${!!signup})"><div class="washi-tape"></div><h3 class="font-bold text-sm"><i class="fa-solid fa-user-circle text-[#6A8D6D] mr-1"></i>${signup ? '註冊新帳號' : '登入雲端帳號'}</h3>
+  $('#app').innerHTML = banner(`<form class="${wcard} space-y-2.5" onsubmit="auth(event,${!!signup})"><div class="washi-tape"></div><h3 class="font-bold text-sm"><i class="fa-solid fa-user-circle text-[#5E9C8A] mr-1"></i>${signup ? '註冊新帳號' : '登入雲端帳號'}</h3>
   ${signup ? '<div><label class="lbl">暱稱（分帳時顯示的名字）</label><input name="nick" class="in" required></div>' : ''}
   <div><label class="lbl">Email</label><input name="email" type="email" class="in" required></div>
   <div><label class="lbl">密碼（至少 6 碼）</label><input name="pw" type="password" minlength="6" class="in" required></div>
   <button class="${EB}">${signup ? '註冊' : '登入'}</button>
-  <button type="button" class="w-full text-[#8C7A6B] underline pt-1" onclick="viewAuth(${!signup})">${signup ? '已有帳號？點此登入' : '還沒有帳號？點此註冊'}</button></form>`);
+  <button type="button" class="w-full text-[#808D98] underline pt-1" onclick="viewAuth(${!signup})">${signup ? '已有帳號？點此登入' : '還沒有帳號？點此註冊'}</button></form>`);
 }
 async function auth(e, signup) {
   e.preventDefault(); const f = new FormData(e.target), email = f.get('email').trim(), password = f.get('pw');
@@ -265,14 +265,14 @@ async function auth(e, signup) {
 }
 function acctModal() {
   openModal('雲端帳號與手帳外觀', `<div class="space-y-3">
-  <div class="bg-[#F5EFE6] border border-[#E6DCCB] rounded-2xl p-3 flex items-center justify-between">
-    <div><p class="font-black text-[#4A3B32] text-sm">${esc(nick())}</p><p class="text-[10px] text-[#8C7A6B]">${esc(user.email)}</p></div>
-    <span class="px-2.5 py-1 rounded-full bg-[#E6EFE7] text-[#4E7051] font-bold text-[10px]"><i class="fa-solid fa-circle text-[7px] mr-1"></i>即時同步中</span>
+  <div class="bg-[#EEF3F8] border border-[#D6E2E9] rounded-2xl p-3 flex items-center justify-between">
+    <div><p class="font-black text-[#354354] text-sm">${esc(nick())}</p><p class="text-[10px] text-[#808D98]">${esc(user.email)}</p></div>
+    <span class="px-2.5 py-1 rounded-full bg-[#E8F3EF] text-[#3F7566] font-bold text-[10px]"><i class="fa-solid fa-circle text-[7px] mr-1"></i>即時同步中</span>
   </div>
-  <div class="space-y-1.5"><p class="font-bold text-[#6E5646]">手帳個人化外觀</p>${imgRow('icon', '手帳小圖示', '頂欄與首頁的貼紙圖示，自動裁成正方形')}${imgRow('bg', '首頁背景圖', '自訂後會顯示專屬封面原圖')}<p class="text-[10px] text-[#8C7A6B]">圖片會同步到你的帳號，在任何裝置登入後都會套用。</p></div>
-  ${standalone() ? '' : `<button class="btn bg-[#9C6644]" onclick="installApp()"><i class="fa-solid fa-download mr-1"></i>安裝到主畫面</button>`}
-  <button class="btn bg-[#7D6B5D]" onclick="sb.auth.signOut();closeModal()">登出帳號</button>
-  <button class="w-full text-[#9E8E7E] underline text-[10px]" onclick="localStorage.removeItem('sb_url');localStorage.removeItem('sb_key');location.reload()">清除本機的 Supabase 設定</button></div>`, 'user-circle');
+  <div class="space-y-1.5"><p class="font-bold text-[#4E5F70]">手帳個人化外觀</p>${imgRow('icon', '手帳小圖示', '頂欄與首頁的貼紙圖示，自動裁成正方形')}${imgRow('bg', '首頁背景圖', '自訂後會顯示專屬封面原圖')}<p class="text-[10px] text-[#808D98]">圖片會同步到你的帳號，在任何裝置登入後都會套用。</p></div>
+  ${standalone() ? '' : `<button class="btn bg-[#D76A7E]" onclick="installApp()"><i class="fa-solid fa-download mr-1"></i>安裝到主畫面</button>`}
+  <button class="btn bg-[#5F6E7E]" onclick="sb.auth.signOut();closeModal()">登出帳號</button>
+  <button class="w-full text-[#8C98A3] underline text-[10px]" onclick="localStorage.removeItem('sb_url');localStorage.removeItem('sb_key');location.reload()">清除本機的 Supabase 設定</button></div>`, 'user-circle');
 }
 
 /* ---------- 帳本列表（首頁） ---------- */
@@ -285,28 +285,28 @@ function goHome() { if (user) viewHome(); }
 function viewHome() {
   L = null; if (ch) { sb.removeChannel(ch); ch = null; } $('#nav').classList.add('hidden'); hdr('生活手帳', '點擊返回手帳首頁');
   $('#app').innerHTML = banner(`
-    <div onclick="newLedgerModal()" class="bg-[#9C6644] hover:bg-[#8A5839] text-[#FFFDF9] p-3.5 rounded-2xl border-2 border-[#7E4F32] cursor-pointer active:translate-y-0.5 transition flex items-center justify-between" style="box-shadow:0 3px 0 #7E4F32">
+    <div onclick="newLedgerModal()" class="bg-[#D76A7E] hover:bg-[#4F6D8A] text-[#FFFFFF] p-3.5 rounded-2xl border-2 border-[#BE5569] cursor-pointer active:translate-y-0.5 transition flex items-center justify-between" style="box-shadow:0 3px 0 #BE5569">
       <div class="flex items-center space-x-3">
         <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-lg"><i class="fa-solid fa-feather-pointed"></i></div>
-        <div><h3 class="text-sm font-black">開啟一本新手帳</h3><p class="text-[10px] text-[#F4E6D8]">建立新帳本，開始記錄花費與分帳</p></div>
+        <div><h3 class="text-sm font-black">開啟一本新手帳</h3><p class="text-[10px] text-[#FBE9EC]">建立新帳本，開始記錄花費與分帳</p></div>
       </div>
-      <i class="fa-solid fa-chevron-right text-xs text-[#F4E6D8]"></i>
+      <i class="fa-solid fa-chevron-right text-xs text-[#FBE9EC]"></i>
     </div>
-    <div class="flex items-center justify-between pt-1 ${ui('bg') ? 'text-white' : 'text-[#5C493C]'}" style="${ui('bg') ? TS : ''}">
-      <span class="text-xs font-black flex items-center gap-1"><i class="fa-solid fa-bookmark text-[#C88A55]"></i> 我的手帳書櫃</span>
-      <span class="bg-[#FFFDF9] text-[#6A8D6D] border border-[#DFD3C3] text-xs px-2.5 py-0.5 rounded-full font-black">${ledgers.length} 本</span>
+    <div class="flex items-center justify-between pt-1 ${ui('bg') ? 'text-white' : 'text-[#455566]'}" style="${ui('bg') ? TS : ''}">
+      <span class="text-xs font-black flex items-center gap-1"><i class="fa-solid fa-bookmark text-[#6C8EAD]"></i> 我的手帳書櫃</span>
+      <span class="bg-[#FFFFFF] text-[#5E9C8A] border border-[#D8E0E7] text-xs px-2.5 py-0.5 rounded-full font-black">${ledgers.length} 本</span>
     </div>
     <div class="space-y-2.5">
-    ${ledgers.map(l => `<div onclick="openLedger('${l.id}')" class="bg-[#FFFDF9]/95 backdrop-blur-sm border-2 border-[#E6DCCB] p-3.5 rounded-2xl cursor-pointer hover:border-[#C88A55] transition flex items-center justify-between text-[#4A3B32]" style="box-shadow:0 3px 0 #E6DCCB">
+    ${ledgers.map(l => `<div onclick="openLedger('${l.id}')" class="bg-[#FFFFFF]/95 backdrop-blur-sm border-2 border-[#D6E2E9] p-3.5 rounded-2xl cursor-pointer hover:border-[#6C8EAD] transition flex items-center justify-between text-[#354354]" style="box-shadow:0 3px 0 #D6E2E9">
       <div class="flex items-center space-x-3 min-w-0">
-        <div class="w-11 h-11 rounded-2xl bg-[#EEF4EE] border border-[#D4E2D5] text-[#6A8D6D] flex items-center justify-center text-lg flex-shrink-0"><i class="fa-solid fa-book"></i></div>
+        <div class="w-11 h-11 rounded-2xl bg-[#EAF3F0] border border-[#CBE3DC] text-[#5E9C8A] flex items-center justify-center text-lg flex-shrink-0"><i class="fa-solid fa-book"></i></div>
         <div class="min-w-0">
-          <h3 class="text-sm font-black truncate text-[#4A3B32]">${esc(l.title)}</h3>
-          <p class="text-[10px] text-[#8C7A6B] mt-0.5">👥 ${l.members.length} 位成員${+l.budget ? ' ・預算 ' + fmt(l.budget, 'TWD') : ''}${l.owner_id === user.id ? '' : ' ・<span class="text-[#9C6644] font-bold">共編手帳</span>'}</p>
+          <h3 class="text-sm font-black truncate text-[#354354]">${esc(l.title)}</h3>
+          <p class="text-[10px] text-[#808D98] mt-0.5">👥 ${l.members.length} 位成員${+l.budget ? ' ・預算 ' + fmt(l.budget, 'TWD') : ''}${l.owner_id === user.id ? '' : ' ・<span class="text-[#D76A7E] font-bold">共編手帳</span>'}</p>
         </div>
       </div>
-      <i class="fa-solid fa-chevron-right text-xs text-[#C4B5A5]"></i>
-    </div>`).join('') || '<div class="bg-[#FFFDF9]/90 border-2 border-dashed border-[#DFD3C3] rounded-2xl p-5 text-center text-[#8C7A6B] text-[11px]">書櫃還是空的，點上方「開啟一本新手帳」吧 ✎</div>'}
+      <i class="fa-solid fa-chevron-right text-xs text-[#B6C2CD]"></i>
+    </div>`).join('') || '<div class="bg-[#FFFFFF]/90 border-2 border-dashed border-[#D8E0E7] rounded-2xl p-5 text-center text-[#808D98] text-[11px]">書櫃還是空的，點上方「開啟一本新手帳」吧 ✎</div>'}
     </div>`);
 }
 function newLedgerModal() {
@@ -328,9 +328,9 @@ async function saveFriends(list) {
   friends = list; return true;
 }
 function friendsModal() {
-  openModal('手帳好友名單', `<p class="text-[10px] text-[#8C7A6B] mb-2">先加入常一起記帳的夥伴（對方需先註冊），建立帳本或邀請共編時可以直接勾選。暱稱只有你自己看得到。</p>
+  openModal('手帳好友名單', `<p class="text-[10px] text-[#808D98] mb-2">先加入常一起記帳的夥伴（對方需先註冊），建立帳本或邀請共編時可以直接勾選。暱稱只有你自己看得到。</p>
   <form class="grid grid-cols-2 gap-1.5 mb-3 bg-[#F3EFF8] border-2 border-[#DFD7EC] rounded-2xl p-2.5" onsubmit="addFriend(event)"><input name="e" type="email" required class="in" placeholder="Email"><input name="n" maxlength="20" class="in" placeholder="暱稱 (選填)"><button class="btn bg-[#8E7DBE] col-span-2">＋ 加入好友名單</button></form>
-  <div class="space-y-1.5">${friends.map((f, i) => `<div class="flex items-center justify-between bg-[#F9F5EE] border border-[#E6DCCB] rounded-xl p-2.5"><div class="min-w-0"><p class="font-bold text-[#4A3B32] truncate">${esc(f.nickname || f.email)}</p>${f.nickname ? `<p class="text-[9px] text-[#8C7A6B] truncate">${esc(f.email)}</p>` : ''}</div><div class="flex items-center gap-2.5 flex-shrink-0 text-[#8C7A6B]"><button onclick="renameFriend(${i})" title="改暱稱"><i class="fa-solid fa-pen"></i></button><button onclick="delFriend(${i})" class="hover:text-[#C85A5A]" title="刪除"><i class="fa-solid fa-trash-can"></i></button></div></div>`).join('') || '<p class="text-[11px] text-[#8C7A6B] text-center py-4">尚未加入任何好友</p>'}</div>`, 'user-group');
+  <div class="space-y-1.5">${friends.map((f, i) => `<div class="flex items-center justify-between bg-[#F3F7FB] border border-[#D6E2E9] rounded-xl p-2.5"><div class="min-w-0"><p class="font-bold text-[#354354] truncate">${esc(f.nickname || f.email)}</p>${f.nickname ? `<p class="text-[9px] text-[#808D98] truncate">${esc(f.email)}</p>` : ''}</div><div class="flex items-center gap-2.5 flex-shrink-0 text-[#808D98]"><button onclick="renameFriend(${i})" title="改暱稱"><i class="fa-solid fa-pen"></i></button><button onclick="delFriend(${i})" class="hover:text-[#C85A5A]" title="刪除"><i class="fa-solid fa-trash-can"></i></button></div></div>`).join('') || '<p class="text-[11px] text-[#808D98] text-center py-4">尚未加入任何好友</p>'}</div>`, 'user-group');
 }
 async function addFriend(ev) {
   ev.preventDefault(); const f = new FormData(ev.target), email = String(f.get('e')).trim().toLowerCase(), nickname = String(f.get('n') || '').trim();
@@ -346,7 +346,7 @@ async function renameFriend(i) {
 }
 const friendPicker = skip => {
   const list = friends.filter(f => !skip.includes(f.email)); if (!list.length) return '';
-  return `<div><label class="lbl">邀請好友共編 <span class="font-normal text-[#8C7A6B]">(選填)</span></label><div class="space-y-1 bg-[#F9F5EE] border border-[#E6DCCB] rounded-xl p-2">${list.map(f => `<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="fe" value="${esc(f.email)}" class="w-4 h-4 accent-[#729EA1]"><span class="flex-1 truncate font-bold">${esc(f.nickname || f.email)}</span><span class="text-[9px] text-[#8C7A6B] truncate max-w-[110px]">${esc(f.email)}</span></label>`).join('')}</div></div>`;
+  return `<div><label class="lbl">邀請好友共編 <span class="font-normal text-[#808D98]">(選填)</span></label><div class="space-y-1 bg-[#F3F7FB] border border-[#D6E2E9] rounded-xl p-2">${list.map(f => `<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="fe" value="${esc(f.email)}" class="w-4 h-4 accent-[#6FA3C7]"><span class="flex-1 truncate font-bold">${esc(f.nickname || f.email)}</span><span class="text-[9px] text-[#808D98] truncate max-w-[110px]">${esc(f.email)}</span></label>`).join('')}</div></div>`;
 };
 async function inviteFriends(ledger, emails) {
   const fail = []; let ok = 0;
@@ -393,30 +393,30 @@ function setTab(t) { tab = t; render(); window.scrollTo(0, 0); }
 function render() {
   if (!L) return; if (chart) { chart.destroy(); chart = null; }
   const tabs = [['home', 'house', '書櫃'], ['ex', 'receipt', '花費記帳'], ['sh', 'bag-shopping', '購物清單'], ['cfg', 'gear', '手帳設定']];
-  $('#nav').innerHTML = tabs.map(([k, i, n]) => `<button onclick="${k === 'home' ? 'goHome()' : `setTab('${k}')`}" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-[10px] font-bold transition-all ${tab === k ? 'bg-[#F5EFE6] text-[#9C6644] scale-105' : 'text-[#9E8E7E] hover:text-[#6E5646]'}"><i class="fa-solid fa-${i} text-sm"></i><span>${n}</span></button>`).join('');
+  $('#nav').innerHTML = tabs.map(([k, i, n]) => `<button onclick="${k === 'home' ? 'goHome()' : `setTab('${k}')`}" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-[10px] font-bold transition-all ${tab === k ? 'bg-[#EEF3F8] text-[#D76A7E] scale-105' : 'text-[#8C98A3] hover:text-[#4E5F70]'}"><i class="fa-solid fa-${i} text-sm"></i><span>${n}</span></button>`).join('');
   hdr(L.title, `${L.members.length} 位成員${+L.budget ? ' ・預算 ' + fmt(L.budget, 'TWD') : ''}`);
   $('#app').innerHTML = { ex: viewEx, sh: viewSh, cfg: viewCfg }[tab]();
   if (tab === 'ex') drawChart(); if (tab === 'cfg') loadCollab();
 }
-const pageHead = (icon, color, title, btn) => `<div class="flex items-center justify-between bg-[#FFFDF9] px-3.5 py-2.5 rounded-2xl border-2 border-[#E6DCCB]" style="box-shadow:0 2px 0 #E6DCCB"><h2 class="text-sm font-black text-[#4A3B32] flex items-center gap-1.5"><i class="fa-solid fa-${icon} ${color}"></i> ${title}</h2>${btn || ''}</div>`;
+const pageHead = (icon, color, title, btn) => `<div class="flex items-center justify-between bg-[#FFFFFF] px-3.5 py-2.5 rounded-2xl border-2 border-[#D6E2E9]" style="box-shadow:0 2px 0 #D6E2E9"><h2 class="text-sm font-black text-[#354354] flex items-center gap-1.5"><i class="fa-solid fa-${icon} ${color}"></i> ${title}</h2>${btn || ''}</div>`;
 
 /* ---------- 花費 ---------- */
 function filtered() { return ex.filter(e => (fd === 'ALL' || e.spent_on === fd) && (fcat === 'ALL' || e.category === fcat) && (fp === 'ALL' || e.payer === fp)); }
-function fsel(v, name, all, o) { return `<select onchange="${v}=this.value;render()" class="bg-[#F9F5EE] border border-[#E6DCCB] rounded-xl px-1.5 py-1.5 text-[#4A3B32] font-medium outline-none focus:border-[#9C6644]"><option value="ALL">${all}</option>${o.map(([k, t]) => `<option value="${esc(k)}" ${k === name ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`; }
+function fsel(v, name, all, o) { return `<select onchange="${v}=this.value;render()" class="bg-[#F3F7FB] border border-[#D6E2E9] rounded-xl px-1.5 py-1.5 text-[#354354] font-medium outline-none focus:border-[#D76A7E]"><option value="ALL">${all}</option>${o.map(([k, t]) => `<option value="${esc(k)}" ${k === name ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`; }
 function viewEx() {
   const list = filtered(), n = L.members.length || 1;
   let remain = '無預算';
   if (+L.budget) { const t = ex.reduce((s, e) => s + conv(+e.amount, e.currency, 'TWD'), 0); remain = isNaN(t) ? '需設定匯率' : fmt(L.budget - t, 'TWD'); }
   const dates = [...new Set(ex.map(e => e.spent_on))].sort(), cats = [...new Set([...allCats(), ...ex.map(e => e.category)])], pays = [...new Set(ex.map(e => e.payer))].sort();
-  return bannerBox('exb', 'receipt', 'from-[#88AB8E] to-[#6A8D6D]', '日常與旅行花費 ✿') + pageHead('receipt', 'text-[#6A8D6D]', '花費記帳與智慧分帳', `<button onclick="expForm()" class="sbtn bg-[#6A8D6D] hover:bg-[#5B7B5E]"><i class="fa-solid fa-plus mr-0.5"></i>記一筆</button>`) +
-  `<div class="bg-[#FFFDF9] p-2.5 rounded-2xl border-2 border-[#E6DCCB] grid grid-cols-3 gap-1.5 text-[10px]">${fsel('fd', fd, '全部日期', dates.map(d => [d, d]))}${fsel('fcat', fcat, '全部分類', cats.map(k => [k, catLabel(k)]))}${fsel('fp', fp, '全部付款', pays.map(p => [p, p]))}</div>
-  <div class="grid grid-cols-3 gap-2">${[['總支出', sumStr(list), 'text-[#4A3B32]'], ['剩餘預算', remain, 'text-[#6A8D6D]'], ['人均分攤', sumStr(list, n), 'text-[#729EA1]']].map(([a, b, c]) => `<div class="bg-[#FFFDF9] p-2.5 rounded-2xl border-2 border-dashed border-[#DFD3C3] text-center"><p class="text-[10px] text-[#8C7A6B] font-bold">${a}</p><p class="text-xs font-black ${c} mt-0.5 break-words">${b}</p></div>`).join('')}</div>` +
+  return bannerBox('exb', 'receipt', 'from-[#9CC3E0] to-[#6C8EAD]', '日常與旅行花費 ✿') + pageHead('receipt', 'text-[#6C8EAD]', '花費記帳與智慧分帳', `<button onclick="expForm()" class="sbtn bg-[#6C8EAD] hover:bg-[#587A99]"><i class="fa-solid fa-plus mr-0.5"></i>記一筆</button>`) +
+  `<div class="bg-[#FFFFFF] p-2.5 rounded-2xl border-2 border-[#D6E2E9] grid grid-cols-3 gap-1.5 text-[10px]">${fsel('fd', fd, '全部日期', dates.map(d => [d, d]))}${fsel('fcat', fcat, '全部分類', cats.map(k => [k, catLabel(k)]))}${fsel('fp', fp, '全部付款', pays.map(p => [p, p]))}</div>
+  <div class="grid grid-cols-3 gap-2">${[['總支出', sumStr(list), 'text-[#354354]'], ['剩餘預算', remain, 'text-[#5E9C8A]'], ['人均分攤', sumStr(list, n), 'text-[#6FA3C7]']].map(([a, b, c]) => `<div class="bg-[#FFFFFF] p-2.5 rounded-2xl border-2 border-dashed border-[#D8E0E7] text-center"><p class="text-[10px] text-[#808D98] font-bold">${a}</p><p class="text-xs font-black ${c} mt-0.5 break-words">${b}</p></div>`).join('')}</div>` +
   viewSt() +
-  `<div class="card space-y-2"><div class="washi-tape washi-matcha"></div><h4 class="text-xs font-black text-[#4A3B32] pt-1">📊 分類支出佔比</h4><div class="relative h-64 w-full flex items-center justify-center"><canvas id="pie"></canvas></div><div id="bars" class="space-y-1.5 text-[11px] pt-2"></div></div>
-  <div class="card"><div class="washi-tape"></div><h4 class="text-xs font-black text-[#4A3B32] mb-2.5 pt-1">📝 支出明細紀錄 <span class="text-[10px] font-normal text-[#8C7A6B]">(點選可編輯)</span></h4><div class="space-y-2 max-h-80 overflow-y-auto pr-0.5">${list.map(e => `<div onclick="expForm('${e.id}')" class="bg-[#FAF6EE] p-2.5 rounded-2xl border border-[#E6DCCB] flex items-center justify-between text-[11px] cursor-pointer hover:border-[#6A8D6D] transition">
-    <div class="flex items-center gap-2.5 min-w-0">${thumb(e)}<div class="min-w-0"><span class="font-black text-[#4A3B32] text-xs">${esc(e.title)}</span><p class="text-[10px] text-[#8C7A6B] mt-0.5">${e.spent_on} ｜ 付款: ${esc(dn(e.payer))} ｜ ${MODE_SHORT[e.split_mode]}</p><p class="text-[10px] text-[#7D6857] truncate">${payTag(e)}</p></div></div>
-    <div class="flex items-center gap-1.5 flex-shrink-0" onclick="event.stopPropagation()"><span class="font-black text-[#6A8D6D] text-xs">${fmt(e.amount, e.currency)}</span>
-    <button onclick="expForm('${e.id}')" class="text-[#9E8E7E] hover:text-[#6A8D6D] p-1" title="編輯花費"><i class="fa-solid fa-pen"></i></button><button onclick="delExp('${e.id}')" class="text-[#C4B5A5] hover:text-[#C85A5A] p-1" title="刪除花費"><i class="fa-solid fa-xmark"></i></button></div></div>`).join('') || '<p class="text-[11px] text-[#8C7A6B] text-center py-4">還沒有記帳紀錄，點右上角「記一筆」開始 ✎</p>'}</div></div>`;
+  `<div class="card space-y-2"><div class="washi-tape washi-matcha"></div><h4 class="text-xs font-black text-[#354354] pt-1">📊 分類支出佔比</h4><div class="relative h-64 w-full flex items-center justify-center"><canvas id="pie"></canvas></div><div id="bars" class="space-y-1.5 text-[11px] pt-2"></div></div>
+  <div class="card"><div class="washi-tape"></div><h4 class="text-xs font-black text-[#354354] mb-2.5 pt-1">📝 支出明細紀錄 <span class="text-[10px] font-normal text-[#808D98]">(點選可編輯)</span></h4><div class="space-y-2 max-h-80 overflow-y-auto pr-0.5">${list.map(e => `<div onclick="expForm('${e.id}')" class="bg-[#E9EFF6] p-2.5 rounded-2xl border border-[#D6E2E9] flex items-center justify-between text-[11px] cursor-pointer hover:border-[#5E9C8A] transition">
+    <div class="flex items-center gap-2.5 min-w-0">${thumb(e)}<div class="min-w-0"><span class="font-black text-[#354354] text-xs">${esc(e.title)}</span><p class="text-[10px] text-[#808D98] mt-0.5">${e.spent_on} ｜ 付款: ${esc(dn(e.payer))} ｜ ${MODE_SHORT[e.split_mode]}</p><p class="text-[10px] text-[#5F6E7E] truncate">${payTag(e)}</p></div></div>
+    <div class="flex items-center gap-1.5 flex-shrink-0" onclick="event.stopPropagation()"><span class="font-black text-[#5E9C8A] text-xs">${fmt(e.amount, e.currency)}</span>
+    <button onclick="expForm('${e.id}')" class="text-[#8C98A3] hover:text-[#5E9C8A] p-1" title="編輯花費"><i class="fa-solid fa-pen"></i></button><button onclick="delExp('${e.id}')" class="text-[#B6C2CD] hover:text-[#C85A5A] p-1" title="刪除花費"><i class="fa-solid fa-xmark"></i></button></div></div>`).join('') || '<p class="text-[11px] text-[#808D98] text-center py-4">還沒有記帳紀錄，點右上角「記一筆」開始 ✎</p>'}</div></div>`;
 }
 const PIE_LEADER = {
   id: 'pieLeaderLines',
@@ -498,8 +498,8 @@ const PIE_LEADER = {
       ctx.font = FONT_B;
       while (text.length > 1 && ctx.measureText(text).width > maxW) text = text.slice(0, -1);
       if (text !== it.label) text = text.slice(0, -1) + '…';
-      ctx.fillStyle = '#4A3B32'; ctx.fillText(text, tx, it.ly - 6);
-      ctx.fillStyle = '#8C7A6B'; ctx.font = FONT_R; ctx.fillText(it.pctText, tx, it.ly + 7); ctx.font = FONT_B;
+      ctx.fillStyle = '#354354'; ctx.fillText(text, tx, it.ly - 6);
+      ctx.fillStyle = '#808D98'; ctx.font = FONT_R; ctx.fillText(it.pctText, tx, it.ly + 7); ctx.font = FONT_B;
     });
     ctx.restore();
   }
@@ -508,14 +508,14 @@ function drawChart() {
   const c = dc() === 'JPY' ? 'JPY' : 'TWD', by = {};
   filtered().forEach(e => { const v = conv(+e.amount, e.currency, c); if (!isNaN(v)) by[e.category] = (by[e.category] || 0) + v; });
   const keys = Object.keys(by).sort((a, b) => by[b] - by[a]), tot = keys.reduce((s, k) => s + by[k], 0);
-  if (!tot) { $('#bars').innerHTML = '<p class="text-[11px] text-[#8C7A6B] text-center py-1">無支出比例資料</p>'; return; }
+  if (!tot) { $('#bars').innerHTML = '<p class="text-[11px] text-[#808D98] text-center py-1">無支出比例資料</p>'; return; }
   try {
-    chart = new Chart($('#pie'), { type: 'pie', data: { labels: keys.map(catLabel), datasets: [{ data: keys.map(k => by[k]), backgroundColor: keys.map((_, i) => COLORS[i % COLORS.length]), borderColor: '#FFFDF9', borderWidth: 2.5 }] },
+    chart = new Chart($('#pie'), { type: 'pie', data: { labels: keys.map(catLabel), datasets: [{ data: keys.map(k => by[k]), backgroundColor: keys.map((_, i) => COLORS[i % COLORS.length]), borderColor: '#FFFFFF', borderWidth: 2.5 }] },
       plugins: [PIE_LEADER], options: { responsive: true, maintainAspectRatio: false, layout: { padding: { left: 92, right: 92, top: 16, bottom: 16 } }, plugins: { legend: { display: false } } } });
   } catch (e) { console.error(e); }
-  $('#bars').innerHTML = keys.map((k, i) => { const r = Math.round(by[k] / tot * 100), p = Math.max(r, by[k] > 0 ? 1 : 0), col = COLORS[i % COLORS.length]; return `<div class="space-y-1"><div class="flex justify-between text-[11px] font-bold text-[#4A3B32]"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${col}"></span>${esc(catLabel(k))}</span><span>${fmt(by[k], c)} (${r === 0 && by[k] > 0 ? '<1' : p}%)</span></div><div class="w-full bg-[#F2EBE0] h-2 rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${p}%;background:${col}"></div></div></div>`; }).join('') + (dc() === 'SPLIT' ? '<p class="text-[10px] text-[#8C7A6B]">圖表以台幣換算，僅供參考。</p>' : '');
+  $('#bars').innerHTML = keys.map((k, i) => { const r = Math.round(by[k] / tot * 100), p = Math.max(r, by[k] > 0 ? 1 : 0), col = COLORS[i % COLORS.length]; return `<div class="space-y-1"><div class="flex justify-between text-[11px] font-bold text-[#354354]"><span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${col}"></span>${esc(catLabel(k))}</span><span>${fmt(by[k], c)} (${r === 0 && by[k] > 0 ? '<1' : p}%)</span></div><div class="w-full bg-[#E9EFF6] h-2 rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${p}%;background:${col}"></div></div></div>`; }).join('') + (dc() === 'SPLIT' ? '<p class="text-[10px] text-[#808D98]">圖表以台幣換算，僅供參考。</p>' : '');
 }
-function partsBox(parts) { return `<div class="flex flex-wrap gap-x-4 gap-y-1.5 bg-[#F9F5EE] border border-[#E6DCCB] rounded-xl p-2">${L.members.map(m => `<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="p" value="${esc(m)}" ${parts.includes(m) ? 'checked' : ''} class="w-4 h-4 accent-[#6A8D6D]">${esc(dn(m))}</label>`).join('')}</div>`; }
+function partsBox(parts) { return `<div class="flex flex-wrap gap-x-4 gap-y-1.5 bg-[#F3F7FB] border border-[#D6E2E9] rounded-xl p-2">${L.members.map(m => `<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="p" value="${esc(m)}" ${parts.includes(m) ? 'checked' : ''} class="w-4 h-4 accent-[#5E9C8A]">${esc(dn(m))}</label>`).join('')}</div>`; }
 const opts = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('');
 const payerSel = p => `<select name="payer" class="in" required onchange="const c=this.form.payer_custom,on=this.value==='__custom__';c.classList.toggle('hidden',!on);c.required=on"><option value="">選擇付款人</option>${[...new Set([...L.members, p].filter(Boolean))].map(m => `<option value="${esc(m)}" ${m === p ? 'selected' : ''}>${esc(dn(m))}</option>`).join('')}<option value="__custom__">✏️ 自行輸入…</option></select><input name="payer_custom" maxlength="20" placeholder="輸入付款人姓名" class="in mt-1 hidden">`;
 function autoLinks(members, cur) {
@@ -530,14 +530,14 @@ async function resolvePayer(f) {
   const members = [...L.members, n];
   return await patchLedger(isOwner() ? { members, member_links: autoLinks(members, links()) } : { members }) ? n : null;
 }
-const curSel = c => `<select name="currency" class="border-2 border-[#E6DCCB] rounded-xl px-1.5 py-1 bg-[#F9F5EE] text-[#4A3B32] font-bold outline-none"><option value="TWD">台幣</option><option value="JPY" ${c === 'JPY' ? 'selected' : ''}>日圓</option></select>`;
+const curSel = c => `<select name="currency" class="border-2 border-[#D6E2E9] rounded-xl px-1.5 py-1 bg-[#F3F7FB] text-[#354354] font-bold outline-none"><option value="TWD">台幣</option><option value="JPY" ${c === 'JPY' ? 'selected' : ''}>日圓</option></select>`;
 const cardList = () => [...new Set(ex.map(e => e.card_name).filter(Boolean))];
-const payFields = e => `<div class="grid grid-cols-2 gap-2"><div><label class="lbl">付款方式</label><select name="pay" class="in bg-[#F9F5EE]" onchange="this.form.card.parentNode.classList.toggle('hidden',this.value!=='card')"><option value="cash">💵 現金</option><option value="card" ${e.payment_method === 'card' ? 'selected' : ''}>💳 刷卡</option></select></div>
+const payFields = e => `<div class="grid grid-cols-2 gap-2"><div><label class="lbl">付款方式</label><select name="pay" class="in bg-[#F3F7FB]" onchange="this.form.card.parentNode.classList.toggle('hidden',this.value!=='card')"><option value="cash">💵 現金</option><option value="card" ${e.payment_method === 'card' ? 'selected' : ''}>💳 刷卡</option></select></div>
   <div class="${e.payment_method === 'card' ? '' : 'hidden'}"><label class="lbl">哪張卡 (備註)</label><input name="card" list="cards" class="in" placeholder="例: 國泰 Cube 卡" value="${esc(e.card_name)}"><datalist id="cards">${cardList().map(c => `<option value="${esc(c)}">`).join('')}</datalist></div></div>`;
 const payRow = f => { const pay = f.get('pay'); return { payment_method: pay, card_name: pay === 'card' ? ((f.get('card') || '').trim() || null) : null }; };
 const payTag = e => e.payment_method === 'card' ? '💳 刷卡' + (e.card_name ? '・' + esc(e.card_name) : '') : '💵 現金';
 const thumb = e => { const p = e.image_path || (sh.find(i => i.id === e.shopping_id) || {}).image_path; return p && urls[p] ? `<img src="${urls[p]}" onclick="event.stopPropagation();showImg('${p}')" class="w-11 h-11 rounded-xl object-cover border-2 border-white shadow-sm flex-shrink-0">` : ''; };
-function showImg(p) { openModal('商品照片貼紙', `<img src="${urls[p]}" class="w-full rounded-2xl border-2 border-[#E6DCCB]">`, 'image'); }
+function showImg(p) { openModal('商品照片貼紙', `<img src="${urls[p]}" class="w-full rounded-2xl border-2 border-[#D6E2E9]">`, 'image'); }
 const catSelect = cur => { const list = [...new Set([...allCats(), cur].filter(Boolean))]; return `<select name="category" class="in" onchange="this.form.newcat.parentNode.classList.toggle('hidden',this.value!=='__new__')">${list.map(k => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(catLabel(k))}</option>`).join('')}<option value="__new__">➕ 新增自訂分類…</option></select>`; };
 async function addCustomCat(name) {
   name = String(name || '').trim().slice(0, 12); if (!name) return null;
@@ -553,11 +553,11 @@ function expForm(id) {
   <div class="grid grid-cols-2 gap-2"><div><label class="lbl">金額</label><div class="flex gap-1"><input name="amount" type="number" step="any" min="0.01" class="in min-w-0" placeholder="1500" value="${e.amount ?? ''}" required>${curSel(e.currency)}</div></div>
   <div><label class="lbl">日期</label><input name="date" type="date" class="in" value="${e.spent_on || today()}" required></div></div>
   <div class="grid grid-cols-2 gap-2"><div><label class="lbl">分類</label>${catSelect(e.category || 'food')}</div><div><label class="lbl">實際付款人</label>${payerSel(e.payer)}</div></div>
-  <div class="hidden"><label class="lbl">自訂分類名稱 <span class="font-normal text-[#8C7A6B]">(可加表情符號，最多 12 字)</span></label><input name="newcat" class="in" maxlength="12" placeholder="例: 🍺 酒類"></div>
-  <div><label class="lbl">分帳模式</label><select name="mode" class="in bg-[#F9F5EE]">${opts(MODES, e.split_mode || 'normal')}</select></div>
+  <div class="hidden"><label class="lbl">自訂分類名稱 <span class="font-normal text-[#808D98]">(可加表情符號，最多 12 字)</span></label><input name="newcat" class="in" maxlength="12" placeholder="例: 🍺 酒類"></div>
+  <div><label class="lbl">分帳模式</label><select name="mode" class="in bg-[#F3F7FB]">${opts(MODES, e.split_mode || 'normal')}</select></div>
   ${payFields(e)}
   <div><label class="lbl">參與分攤成員</label>${partsBox(e.participants || L.members)}</div>
-  <div><label class="lbl">商品照片 <span class="font-normal text-[#8C7A6B]">(選填，自動壓縮存雲端)</span></label>${e.image_path && urls[e.image_path] ? `<div class="flex items-center gap-2 mb-1.5"><img src="${urls[e.image_path]}" class="w-14 h-14 rounded-xl object-cover border border-[#E6DCCB]"><label class="flex items-center gap-1 text-[#8C7A6B]"><input type="checkbox" name="rmimg" class="w-4 h-4 accent-[#C85A5A]">移除這張照片</label></div>` : ''}<input name="img" type="file" accept="image/*" class="w-full border-2 border-dashed border-[#DFD3C3] rounded-xl p-1.5 bg-[#F9F5EE]"></div>
+  <div><label class="lbl">商品照片 <span class="font-normal text-[#808D98]">(選填，自動壓縮存雲端)</span></label>${e.image_path && urls[e.image_path] ? `<div class="flex items-center gap-2 mb-1.5"><img src="${urls[e.image_path]}" class="w-14 h-14 rounded-xl object-cover border border-[#D6E2E9]"><label class="flex items-center gap-1 text-[#808D98]"><input type="checkbox" name="rmimg" class="w-4 h-4 accent-[#C85A5A]">移除這張照片</label></div>` : ''}<input name="img" type="file" accept="image/*" class="w-full border-2 border-dashed border-[#D8E0E7] rounded-xl p-1.5 bg-[#F3F7FB]"></div>
   <button class="${EB}">${id ? '儲存修改' : '貼進帳本並計算分帳'}</button></form>`, 'receipt');
 }
 async function saveExp(ev, id) {
@@ -601,42 +601,42 @@ function pairs(list, c) {
   }).filter(t => t.cents > 0 || t.locked > 0);
 }
 function viewSt() {
-  const head = `<h4 class="text-xs font-black text-[#4A3B32] flex items-center justify-between"><span class="flex items-center gap-1.5"><i class="fa-solid fa-scale-balanced text-[#9C6644]"></i> 智慧結算建議與還款確認</span><span class="text-[9px] text-[#8C7A6B] font-normal">雙方勾選即鎖定</span></h4>`;
-  if (dc() !== 'SPLIT' && !rate() && ex.some(e => e.currency !== dc())) return `<div class="card space-y-2">${head}<p class="text-[11px] text-[#8C7A6B]">帳目含不同幣別，請先到「設定」輸入匯率，或把結算幣別改為「分開計算」。</p></div>`;
+  const head = `<h4 class="text-xs font-black text-[#354354] flex items-center justify-between"><span class="flex items-center gap-1.5"><i class="fa-solid fa-scale-balanced text-[#D76A7E]"></i> 智慧結算建議與還款確認</span><span class="text-[9px] text-[#808D98] font-normal">雙方勾選即鎖定</span></h4>`;
+  if (dc() !== 'SPLIT' && !rate() && ex.some(e => e.currency !== dc())) return `<div class="card space-y-2">${head}<p class="text-[11px] text-[#808D98]">帳目含不同幣別，請先到「設定」輸入匯率，或把結算幣別改為「分開計算」。</p></div>`;
   const groups = dc() === 'SPLIT' ? ['TWD', 'JPY'].map(c => [c, ex.filter(e => e.currency === c)]) : [[dc(), ex]];
   const mine = L.members.filter(n => links()[n] === user.id);
-  const note = multi() ? (mine.length ? `<p class="text-[10px] text-[#7D6857]">你的身分：<b>${mine.map(m => esc(dn(m))).join('、')}</b>，只能勾選自己的欄位。</p>` : '<p class="text-[10px] text-[#8C583A] bg-[#FBF1E3] border border-[#E8D2B5] rounded-xl p-2">你的帳號還沒對應到任何成員名稱，目前不能勾選。請擁有者到「設定」處理。</p>') : '';
-  return `<div class="card space-y-2">${head}${note}<div class="space-y-2 text-[11px]">${groups.map(([c, list]) => stBlock(list, c, groups.length > 1)).join('')}</div><p class="text-[9px] text-[#8C7A6B]">雙方都確認後，這筆金額會鎖定結清；之後新增花費，只需要針對新增的差額重新確認。</p></div>`;
+  const note = multi() ? (mine.length ? `<p class="text-[10px] text-[#5F6E7E]">你的身分：<b>${mine.map(m => esc(dn(m))).join('、')}</b>，只能勾選自己的欄位。</p>` : '<p class="text-[10px] text-[#4F6D8A] bg-[#EAF1F8] border border-[#C9DAE8] rounded-xl p-2">你的帳號還沒對應到任何成員名稱，目前不能勾選。請擁有者到「設定」處理。</p>') : '';
+  return `<div class="card space-y-2">${head}${note}<div class="space-y-2 text-[11px]">${groups.map(([c, list]) => stBlock(list, c, groups.length > 1)).join('')}</div><p class="text-[9px] text-[#808D98]">雙方都確認後，這筆金額會鎖定結清；之後新增花費，只需要針對新增的差額重新確認。</p></div>`;
 }
 function stBlock(list, c, multiCur) {
   const all = pairs(list, c), ts = all.filter(t => t.cents > 0), settled = all.filter(t => !t.cents), F = n => fmt(n / 100, c), cname = c === 'JPY' ? '日圓' : '台幣';
   const rec = (k, r) => cf.find(x => x.key === k && x.role === r), keyOf = t => JSON.stringify([t.from, t.to, t.cents, c]);
-  const h = multiCur ? `<div class="font-black text-[#6E5646] border-b border-[#E6DCCB] pb-1 pt-1">${cname}結算</div>` : '';
-  if (!all.length) return h + '<p class="text-[#8C7A6B] text-center py-2">目前沒有待結算的分帳款項 ✿</p>';
+  const h = multiCur ? `<div class="font-black text-[#4E5F70] border-b border-[#D6E2E9] pb-1 pt-1">${cname}結算</div>` : '';
+  if (!all.length) return h + '<p class="text-[#808D98] text-center py-2">目前沒有待結算的分帳款項 ✿</p>';
   const open = ts.reduce((s, t) => s + t.cents, 0), total = open + all.reduce((s, t) => s + t.locked, 0), sum = {}, by = {};
   ts.forEach(t => { (sum[t.from] = sum[t.from] || { pay: 0, recv: 0 }).pay += t.cents; (sum[t.to] = sum[t.to] || { pay: 0, recv: 0 }).recv += t.cents; (by[t.from] = by[t.from] || []).push(t); });
   const unlock = t => isOwner() ? `<button class="text-[10px] text-[#C85A5A] underline whitespace-nowrap" data-a="${esc(t.a)}" data-b="${esc(t.b)}" data-c="${c}" onclick="unlockPair(this)">解除鎖定</button>` : '';
-  const lockNote = t => `<p class="text-[9px] text-[#6A8D6D] mt-0.5">✓ 另有 ${F(t.locked)} ${t.lockedAt ? '於' + fdt(t.lockedAt) : ''}雙方確認而鎖定結清 ${unlock(t)}</p>`;
+  const lockNote = t => `<p class="text-[9px] text-[#5E9C8A] mt-0.5">✓ 另有 ${F(t.locked)} ${t.lockedAt ? '於' + fdt(t.lockedAt) : ''}雙方確認而鎖定結清 ${unlock(t)}</p>`;
   const box = (t, r, label, who) => {
     const k = keyOf(t), x = rec(k, r), can = canConfirm(who);
-    return `<label class="flex items-center gap-1 ${can ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'}" title="${can ? '' : esc('只有「' + dn(who) + '」本人可以勾選')}"><input type="checkbox" data-k="${esc(k)}" data-r="${r}" data-w="${esc(who)}" ${x ? 'checked' : ''} ${can ? '' : 'disabled'} onchange="toggleCf(this)" class="w-4 h-4 accent-[#9C6644]"><span class="font-bold">${label}</span><span class="text-[9px] text-[#8C7A6B]">（${esc(dn(who))}${x ? '・' + fdt(x.created_at) : ''}）</span></label>`;
+    return `<label class="flex items-center gap-1 ${can ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'}" title="${can ? '' : esc('只有「' + dn(who) + '」本人可以勾選')}"><input type="checkbox" data-k="${esc(k)}" data-r="${r}" data-w="${esc(who)}" ${x ? 'checked' : ''} ${can ? '' : 'disabled'} onchange="toggleCf(this)" class="w-4 h-4 accent-[#D76A7E]"><span class="font-bold">${label}</span><span class="text-[9px] text-[#808D98]">（${esc(dn(who))}${x ? '・' + fdt(x.created_at) : ''}）</span></label>`;
   };
   const line = (t, a, b) => t.items.filter(i => i.from === a && i.to === b).map(i => `${esc(dn(a))} 欠 ${esc(dn(b))}：${esc(i.title)} ${F(i.cents)}${i.orig.currency !== c ? `（原 ${fmt(i.orig.amount, i.orig.currency)}）` : ''}`).join('；');
-  let html = h + `<div class="bg-[#FBF1E3] border border-[#E8D2B5] rounded-xl p-2 flex justify-between"><span>尚未雙方確認結清（${cname}）</span><span class="font-black text-[#9C6644]">${F(open)} / ${F(total)}</span></div>`;
+  let html = h + `<div class="bg-[#EAF1F8] border border-[#C9DAE8] rounded-xl p-2 flex justify-between"><span>尚未雙方確認結清（${cname}）</span><span class="font-black text-[#D76A7E]">${F(open)} / ${F(total)}</span></div>`;
   Object.keys(by).sort().forEach(d => {
-    html += `<div class="border border-[#E6DCCB] rounded-xl overflow-hidden"><div class="bg-[#F5EFE6] px-2.5 py-1.5 font-bold text-[#5C493C] flex justify-between"><span>${esc(dn(d))} 應付</span><span>${F(sum[d].pay)}</span></div>`;
+    html += `<div class="border border-[#D6E2E9] rounded-xl overflow-hidden"><div class="bg-[#EEF3F8] px-2.5 py-1.5 font-bold text-[#455566] flex justify-between"><span>${esc(dn(d))} 應付</span><span>${F(sum[d].pay)}</span></div>`;
     by[d].sort((a, b) => a.to.localeCompare(b.to)).forEach(t => {
       const k = keyOf(t), p = rec(k, 'paid'), r = rec(k, 'received');
       const back = line(t, t.to, t.from), detail = [line(t, t.from, t.to), back].filter(Boolean).join('<br>') + (back ? '<br>→ 互相抵銷後如上' : '');
-      const status = p ? '<span class="text-[#9C6644]">付款人已標記付款，等待收款人確認</span>' : r ? '<span class="text-[#9C6644]">收款人已標記收款，等待付款人確認</span>' : '';
-      html += `<div class="px-2.5 py-2 border-t border-[#F0E8DC] bg-[#FFFDF9]"><div class="flex items-center justify-between"><span class="font-black text-[#4A3B32]">${esc(dn(t.from))} 需支付給 ${esc(dn(t.to))}</span><span class="font-black text-[#6A8D6D] whitespace-nowrap">${F(t.cents)}</span></div>
-      <div class="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-[11px] text-[#5C493C]">${box(t, 'paid', '已付款', t.from)}${box(t, 'received', '已收款', t.to)}</div>
-      ${status ? `<p class="text-[10px] mt-0.5">${status}</p>` : ''}${detail ? `<p class="text-[9px] text-[#8C7A6B] leading-relaxed">${detail}</p>` : ''}${t.locked ? lockNote(t) : ''}</div>`;
+      const status = p ? '<span class="text-[#D76A7E]">付款人已標記付款，等待收款人確認</span>' : r ? '<span class="text-[#D76A7E]">收款人已標記收款，等待付款人確認</span>' : '';
+      html += `<div class="px-2.5 py-2 border-t border-[#E3ECF3] bg-[#FFFFFF]"><div class="flex items-center justify-between"><span class="font-black text-[#354354]">${esc(dn(t.from))} 需支付給 ${esc(dn(t.to))}</span><span class="font-black text-[#5E9C8A] whitespace-nowrap">${F(t.cents)}</span></div>
+      <div class="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-[11px] text-[#455566]">${box(t, 'paid', '已付款', t.from)}${box(t, 'received', '已收款', t.to)}</div>
+      ${status ? `<p class="text-[10px] mt-0.5">${status}</p>` : ''}${detail ? `<p class="text-[9px] text-[#808D98] leading-relaxed">${detail}</p>` : ''}${t.locked ? lockNote(t) : ''}</div>`;
     });
     html += '</div>';
   });
-  if (settled.length) html += '<div class="border border-[#CFE0D0] rounded-xl overflow-hidden"><div class="bg-[#EEF4EE] px-2.5 py-1.5 font-bold text-[#4E7051]">✓ 已結清（雙方確認鎖定）</div>' + settled.map(t => `<div class="px-2.5 py-1.5 border-t border-[#E1ECE2] flex items-center justify-between gap-2"><span class="text-[#7D6857] min-w-0">${esc(dn(t.lockFrom))} → ${esc(dn(t.lockTo))}${t.lockedAt ? '・' + fdt(t.lockedAt) : ''}</span><span class="flex items-center gap-2"><span class="font-bold text-[#6A8D6D] whitespace-nowrap">${F(t.locked)}</span>${unlock(t)}</span></div>`).join('') + '</div>';
-  html += '<div class="border border-[#E6DCCB] rounded-xl overflow-hidden"><div class="bg-[#F5EFE6] px-2.5 py-1.5 font-bold text-[#5C493C]">每人收支總表</div>' + Object.keys(sum).sort().map(n => { const v = sum[n], net = v.recv - v.pay; return `<div class="px-2.5 py-1 border-t border-[#F0E8DC] flex justify-between"><span class="font-bold">${esc(dn(n))}</span><span class="text-[10px] text-[#8C7A6B]">應付 ${F(v.pay)}｜應收 ${F(v.recv)}</span><span class="font-bold ${net > 0 ? 'text-[#6A8D6D]' : net < 0 ? 'text-[#C85A5A]' : 'text-[#9E8E7E]'}">${net > 0 ? '+' : ''}${F(net)}</span></div>`; }).join('') + '</div>';
+  if (settled.length) html += '<div class="border border-[#CBE3DC] rounded-xl overflow-hidden"><div class="bg-[#EAF3F0] px-2.5 py-1.5 font-bold text-[#3F7566]">✓ 已結清（雙方確認鎖定）</div>' + settled.map(t => `<div class="px-2.5 py-1.5 border-t border-[#DDEEE9] flex items-center justify-between gap-2"><span class="text-[#5F6E7E] min-w-0">${esc(dn(t.lockFrom))} → ${esc(dn(t.lockTo))}${t.lockedAt ? '・' + fdt(t.lockedAt) : ''}</span><span class="flex items-center gap-2"><span class="font-bold text-[#5E9C8A] whitespace-nowrap">${F(t.locked)}</span>${unlock(t)}</span></div>`).join('') + '</div>';
+  html += '<div class="border border-[#D6E2E9] rounded-xl overflow-hidden"><div class="bg-[#EEF3F8] px-2.5 py-1.5 font-bold text-[#455566]">每人收支總表</div>' + Object.keys(sum).sort().map(n => { const v = sum[n], net = v.recv - v.pay; return `<div class="px-2.5 py-1 border-t border-[#E3ECF3] flex justify-between"><span class="font-bold">${esc(dn(n))}</span><span class="text-[10px] text-[#808D98]">應付 ${F(v.pay)}｜應收 ${F(v.recv)}</span><span class="font-bold ${net > 0 ? 'text-[#5E9C8A]' : net < 0 ? 'text-[#C85A5A]' : 'text-[#8C98A3]'}">${net > 0 ? '+' : ''}${F(net)}</span></div>`; }).join('') + '</div>';
   return html;
 }
 async function toggleCf(el) {
@@ -660,24 +660,24 @@ async function setLink(i, uid) {
 function viewSh() {
   const todo = sh.filter(i => !i.bought), done = sh.filter(i => i.bought), toL = a => a.map(i => ({ amount: i.amount, currency: i.currency }));
   const list = sh.filter(i => sf === 'all' || (sf === 'todo' ? !i.bought : i.bought)).sort((a, b) => (a.bought - b.bought) || String(a.planned_on || '9999').localeCompare(String(b.planned_on || '9999')) || a.name.localeCompare(b.name));
-  return bannerBox('shb', 'bag-shopping', 'from-[#E5989B] to-[#D67A84]', '購物與伴手禮清單 ✿') + pageHead('bag-shopping', 'text-[#D67A84]', '購物計劃清單', `<button onclick="shForm()" class="sbtn bg-[#D67A84] hover:bg-[#C26771]">＋ 新增心願</button>`) +
-  `<div class="card text-[11px] space-y-1.5"><div class="washi-tape washi-sakura"></div><div class="flex justify-between pt-1"><span class="text-[#8C7A6B]">未購買（${todo.length} 項）預計花費</span><span class="font-black text-[#D67A84]">${sumStr(toL(todo))}</span></div><div class="flex justify-between"><span class="text-[#8C7A6B]">已購買（${done.length} 項）實際支出</span><span class="font-black text-[#6A8D6D]">${sumStr(toL(done))}</span></div></div>
-  <div class="flex gap-1.5 text-[11px]">${[['all', '全部清單'], ['todo', '未購買'], ['done', '已入手']].map(([k, n]) => `<button onclick="sf='${k}';render()" class="tab ${sf === k ? 'bg-[#D67A84] text-white border-[#D67A84]' : 'bg-[#FFFDF9] text-[#6E5646] border-[#E6DCCB]'}">${n}</button>`).join('')}</div>
-  <div class="space-y-2">${list.map(i => `<div onclick="shForm('${i.id}')" class="bg-[#FFFDF9] p-3 rounded-2xl border-2 border-[#E6DCCB] flex gap-3 cursor-pointer hover:border-[#D67A84] transition ${i.bought ? 'opacity-70' : ''}" style="box-shadow:0 2px 0 #E6DCCB">
-    <div class="w-16 h-16 rounded-2xl bg-[#FAF6EE] border border-[#E6DCCB] overflow-hidden flex-shrink-0 flex items-center justify-center text-2xl">${i.image_path && urls[i.image_path] ? `<img src="${urls[i.image_path]}" class="w-full h-full object-cover">` : '🛍️'}</div>
-    <div class="min-w-0 flex-1 text-xs"><div class="flex items-start justify-between gap-1"><h4 class="font-black truncate ${i.bought ? 'line-through text-[#9E8E7E]' : 'text-[#4A3B32]'}">${esc(i.name)}</h4><button onclick="event.stopPropagation();delSh('${i.id}')" class="text-[#C4B5A5] hover:text-[#C85A5A] p-0.5 flex-shrink-0"><i class="fa-solid fa-trash-can"></i></button></div>
-    <p class="text-[10px] text-[#8C7A6B] mt-0.5">${fmt(+i.price || 0, i.currency)} × ${i.qty} = <b class="text-[#4A3B32]">${fmt(+i.amount || 0, i.currency)}</b></p>
-    <p class="text-[10px] text-[#8C7A6B] truncate">${i.place ? '📍' + esc(i.place) : ''}${i.place && i.planned_on ? '　' : ''}${i.planned_on ? '📅' + i.planned_on : ''}</p>
-    <label class="inline-flex items-center gap-1.5 mt-1.5 cursor-pointer" onclick="event.stopPropagation()"><input type="checkbox" ${i.bought ? 'checked' : ''} onchange="setBought('${i.id}',this)" class="w-4 h-4 accent-[#6A8D6D]"><span class="font-bold text-[#5C493C]">已購買</span>${i.bought ? '<span class="text-[9px] px-2 py-0.5 rounded-full bg-[#EEF4EE] text-[#4E7051] font-bold">已自動記帳</span>' : ''}</label></div></div>`).join('') || '<div class="text-center py-8 text-[#8C7A6B] bg-[#FFFDF9] rounded-2xl text-xs border-2 border-dashed border-[#DFD3C3]">還沒有購物心願，點右上角「＋ 新增心願」吧 ✿</div>'}</div>`;
+  return bannerBox('shb', 'bag-shopping', 'from-[#E5989B] to-[#D76A7E]', '購物與伴手禮清單 ✿') + pageHead('bag-shopping', 'text-[#D76A7E]', '購物計劃清單', `<button onclick="shForm()" class="sbtn bg-[#D76A7E] hover:bg-[#BE5569]">＋ 新增心願</button>`) +
+  `<div class="card text-[11px] space-y-1.5"><div class="washi-tape washi-sakura"></div><div class="flex justify-between pt-1"><span class="text-[#808D98]">未購買（${todo.length} 項）預計花費</span><span class="font-black text-[#D76A7E]">${sumStr(toL(todo))}</span></div><div class="flex justify-between"><span class="text-[#808D98]">已購買（${done.length} 項）實際支出</span><span class="font-black text-[#5E9C8A]">${sumStr(toL(done))}</span></div></div>
+  <div class="flex gap-1.5 text-[11px]">${[['all', '全部清單'], ['todo', '未購買'], ['done', '已入手']].map(([k, n]) => `<button onclick="sf='${k}';render()" class="tab ${sf === k ? 'bg-[#D76A7E] text-white border-[#D76A7E]' : 'bg-[#FFFFFF] text-[#4E5F70] border-[#D6E2E9]'}">${n}</button>`).join('')}</div>
+  <div class="space-y-2">${list.map(i => `<div onclick="shForm('${i.id}')" class="bg-[#FFFFFF] p-3 rounded-2xl border-2 border-[#D6E2E9] flex gap-3 cursor-pointer hover:border-[#D76A7E] transition ${i.bought ? 'opacity-70' : ''}" style="box-shadow:0 2px 0 #D6E2E9">
+    <div class="w-16 h-16 rounded-2xl bg-[#E9EFF6] border border-[#D6E2E9] overflow-hidden flex-shrink-0 flex items-center justify-center text-2xl">${i.image_path && urls[i.image_path] ? `<img src="${urls[i.image_path]}" class="w-full h-full object-cover">` : '🛍️'}</div>
+    <div class="min-w-0 flex-1 text-xs"><div class="flex items-start justify-between gap-1"><h4 class="font-black truncate ${i.bought ? 'line-through text-[#8C98A3]' : 'text-[#354354]'}">${esc(i.name)}</h4><button onclick="event.stopPropagation();delSh('${i.id}')" class="text-[#B6C2CD] hover:text-[#C85A5A] p-0.5 flex-shrink-0"><i class="fa-solid fa-trash-can"></i></button></div>
+    <p class="text-[10px] text-[#808D98] mt-0.5">${fmt(+i.price || 0, i.currency)} × ${i.qty} = <b class="text-[#354354]">${fmt(+i.amount || 0, i.currency)}</b></p>
+    <p class="text-[10px] text-[#808D98] truncate">${i.place ? '📍' + esc(i.place) : ''}${i.place && i.planned_on ? '　' : ''}${i.planned_on ? '📅' + i.planned_on : ''}</p>
+    <label class="inline-flex items-center gap-1.5 mt-1.5 cursor-pointer" onclick="event.stopPropagation()"><input type="checkbox" ${i.bought ? 'checked' : ''} onchange="setBought('${i.id}',this)" class="w-4 h-4 accent-[#5E9C8A]"><span class="font-bold text-[#455566]">已購買</span>${i.bought ? '<span class="text-[9px] px-2 py-0.5 rounded-full bg-[#EAF3F0] text-[#3F7566] font-bold">已自動記帳</span>' : ''}</label></div></div>`).join('') || '<div class="text-center py-8 text-[#808D98] bg-[#FFFFFF] rounded-2xl text-xs border-2 border-dashed border-[#D8E0E7]">還沒有購物心願，點右上角「＋ 新增心願」吧 ✿</div>'}</div>`;
 }
 function shForm(id) {
   const i = sh.find(x => x.id === id) || {};
   openModal(id ? '編輯購物項目' : '新增購物心願項目', `<form class="space-y-2.5" onsubmit="saveSh(event,'${id || ''}')">
   <div><label class="lbl">物品名稱</label><input name="name" class="in" placeholder="例: 宇治抹茶巧克力" value="${esc(i.name)}" required></div>
-  <div class="grid grid-cols-3 gap-2"><div><label class="lbl">單價</label><input name="price" type="number" step="any" min="0" class="in" value="${i.price ?? ''}" oninput="shAuto(this.form)"></div><div><label class="lbl">數量</label><input name="qty" type="number" step="any" min="0.01" class="in" value="${i.qty ?? 1}" oninput="shAuto(this.form)"></div><div><label class="lbl">幣別</label><select name="currency" class="in bg-[#F9F5EE]"><option value="TWD">台幣</option><option value="JPY" ${i.currency === 'JPY' ? 'selected' : ''}>日圓</option></select></div></div>
-  <div><label class="lbl">金額 <span class="font-normal text-[#8C7A6B]">(預設 = 單價 × 數量，可手動修改)</span></label><input name="amount" type="number" step="any" min="0" class="in" value="${i.amount ?? ''}" oninput="this.dataset.d=1"></div>
+  <div class="grid grid-cols-3 gap-2"><div><label class="lbl">單價</label><input name="price" type="number" step="any" min="0" class="in" value="${i.price ?? ''}" oninput="shAuto(this.form)"></div><div><label class="lbl">數量</label><input name="qty" type="number" step="any" min="0.01" class="in" value="${i.qty ?? 1}" oninput="shAuto(this.form)"></div><div><label class="lbl">幣別</label><select name="currency" class="in bg-[#F3F7FB]"><option value="TWD">台幣</option><option value="JPY" ${i.currency === 'JPY' ? 'selected' : ''}>日圓</option></select></div></div>
+  <div><label class="lbl">金額 <span class="font-normal text-[#808D98]">(預設 = 單價 × 數量，可手動修改)</span></label><input name="amount" type="number" step="any" min="0" class="in" value="${i.amount ?? ''}" oninput="this.dataset.d=1"></div>
   <div class="grid grid-cols-2 gap-2"><div><label class="lbl">購買地點</label><input name="place" class="in" placeholder="例: 京都車站" value="${esc(i.place)}"></div><div><label class="lbl">預計購買日</label><input name="date" type="date" class="in" value="${i.planned_on || ''}"></div></div>
-  <div><label class="lbl">商品照片 <span class="font-normal text-[#8C7A6B]">(自動壓縮存雲端)</span></label><input name="img" type="file" accept="image/*" class="w-full border-2 border-dashed border-[#DFD3C3] rounded-xl p-1.5 bg-[#F9F5EE]"></div>
+  <div><label class="lbl">商品照片 <span class="font-normal text-[#808D98]">(自動壓縮存雲端)</span></label><input name="img" type="file" accept="image/*" class="w-full border-2 border-dashed border-[#D8E0E7] rounded-xl p-1.5 bg-[#F3F7FB]"></div>
   <button class="${PB}">${id ? '儲存修改' : '貼入購物清單'}</button></form>`, 'bag-shopping');
 }
 function shAuto(f) { const a = f.amount; if (a.dataset.d) return; const v = (+f.price.value || 0) * (+f.qty.value || 0); a.value = v ? Math.round(v * 100) / 100 : ''; }
@@ -711,9 +711,9 @@ async function setBought(id, el) {
     el.checked = false;
     if (!(+i.amount > 0)) return toast('金額必須大於 0 才能加入花費', 1);
     if (!L.members.length) return toast('請先到「設定」新增成員', 1);
-    return openModal('入手囉：' + esc(i.name), `<form class="space-y-2.5" onsubmit="buy(event,'${id}')"><p class="text-[#7D6857]">將自動新增一筆 <b class="text-[#6A8D6D]">${fmt(i.amount, i.currency)}</b> 的花費紀錄</p>
+    return openModal('入手囉：' + esc(i.name), `<form class="space-y-2.5" onsubmit="buy(event,'${id}')"><p class="text-[#5F6E7E]">將自動新增一筆 <b class="text-[#5E9C8A]">${fmt(i.amount, i.currency)}</b> 的花費紀錄</p>
     <div class="grid grid-cols-2 gap-2"><div><label class="lbl">購買日期</label><input name="date" type="date" class="in" value="${today()}" required></div><div><label class="lbl">實際付款人</label>${payerSel(nick())}</div></div>
-    <div><label class="lbl">分帳模式</label><select name="mode" class="in bg-[#F9F5EE]">${opts(MODES, 'self')}</select></div>
+    <div><label class="lbl">分帳模式</label><select name="mode" class="in bg-[#F3F7FB]">${opts(MODES, 'self')}</select></div>
     ${payFields({})}
     <div><label class="lbl">參與分攤成員</label>${partsBox(L.members)}</div><button class="${EB}">確認並記帳</button></form>`, 'cart-shopping');
   }
@@ -739,21 +739,21 @@ async function patchLedger(patch) {
   Object.assign(L, data); return true;
 }
 function viewCfg() {
-  return pageHead('gear', 'text-[#9C6644]', '手帳設定與管理') +
+  return pageHead('gear', 'text-[#D76A7E]', '手帳設定與管理') +
   `<form class="card space-y-2.5" onsubmit="saveCfgLedger(event)"><div class="washi-tape"></div>
   <div class="pt-1"><label class="lbl">手帳名稱</label><input name="t" class="in" value="${esc(L.title)}" required></div>
   <div><label class="lbl">預算 (TWD，0 = 無預算)</label><input name="b" type="number" min="0" class="in" value="${L.budget}"></div>
   <div><label class="lbl">分帳成員 (逗號分隔，可包含沒有帳號的人)</label><input name="m" class="in" value="${esc(L.members.join(', '))}"></div>
-  <div><label class="lbl">結算幣別</label><select name="d" class="in bg-[#F9F5EE]"><option value="TWD" ${dc() === 'TWD' ? 'selected' : ''}>台幣 (TWD)</option><option value="JPY" ${dc() === 'JPY' ? 'selected' : ''}>日圓 (JPY)</option><option value="SPLIT" ${dc() === 'SPLIT' ? 'selected' : ''}>分開計算 (不換算)</option></select></div>
-  <div><label class="lbl">匯率：1 日圓 = ? 台幣</label><div class="flex gap-2"><input name="r" type="number" step="any" min="0" class="in" value="${L.jpy_rate ?? ''}"><button type="button" onclick="autoRate(this.form)" class="px-3 border-2 border-[#E6DCCB] rounded-xl bg-[#F5EFE6] font-bold text-[#5C493C] whitespace-nowrap hover:bg-[#EBE1D3]">自動取得</button></div></div>
+  <div><label class="lbl">結算幣別</label><select name="d" class="in bg-[#F3F7FB]"><option value="TWD" ${dc() === 'TWD' ? 'selected' : ''}>台幣 (TWD)</option><option value="JPY" ${dc() === 'JPY' ? 'selected' : ''}>日圓 (JPY)</option><option value="SPLIT" ${dc() === 'SPLIT' ? 'selected' : ''}>分開計算 (不換算)</option></select></div>
+  <div><label class="lbl">匯率：1 日圓 = ? 台幣</label><div class="flex gap-2"><input name="r" type="number" step="any" min="0" class="in" value="${L.jpy_rate ?? ''}"><button type="button" onclick="autoRate(this.form)" class="px-3 border-2 border-[#D6E2E9] rounded-xl bg-[#EEF3F8] font-bold text-[#455566] whitespace-nowrap hover:bg-[#DCE5EC]">自動取得</button></div></div>
   <button class="${EB}">儲存設定</button></form>
-  <div class="card"><h4 class="text-xs font-black text-[#4A3B32] mb-2"><i class="fa-solid fa-user-group text-[#729EA1] mr-1"></i> 共編夥伴</h4><div id="collab" class="space-y-1.5 mb-2.5">載入中…</div>${isOwner() ? `<form class="flex gap-2" onsubmit="addCollab(event)"><input name="e" type="email" class="in" placeholder="對方註冊的 Email" required><button class="sbtn bg-[#729EA1] !px-3.5">邀請</button></form>${(fp => fp ? `<form class="mt-2.5 space-y-1.5" onsubmit="inviteChecked(event)">${fp}<button class="sbtn bg-[#729EA1] !px-3.5">邀請勾選的好友</button></form>` : '')(friendPicker(collab.map(u => String(u.email).toLowerCase())))}` : ''}</div>
-  <div class="card"><h4 class="text-xs font-black text-[#4A3B32] mb-1"><i class="fa-solid fa-link text-[#C88A55] mr-1"></i> 成員與帳號對應</h4><p class="text-[10px] text-[#8C7A6B] mb-2">對應後，還款確認只有本人帳號能勾選自己的欄位。${isOwner() ? '' : '（僅擁有者可修改）'}</p>
-  ${L.members.map((m, i) => `<div class="flex items-center justify-between gap-2 py-1 border-b border-dashed border-[#F0E8DC] last:border-0"><span class="truncate font-bold text-[#4A3B32]">${esc(dn(m))}</span><select class="border border-[#E6DCCB] rounded-xl px-2 py-1 bg-[#F9F5EE] w-40" ${isOwner() ? '' : 'disabled'} onchange="setLink(${i},this.value)"><option value="">未對應</option>${collab.map(u => `<option value="${u.user_id}" ${links()[m] === u.user_id ? 'selected' : ''}>${esc(u.nickname || u.email)}</option>`).join('')}</select></div>`).join('') || '<p class="text-[#8C7A6B]">尚無成員</p>'}</div>
-  <div class="card"><h4 class="text-xs font-black text-[#4A3B32] mb-1"><i class="fa-solid fa-tags text-[#6A8D6D] mr-1"></i> 自訂花費分類貼紙</h4><p class="text-[10px] text-[#8C7A6B] mb-2">新增的分類全部共編者都能選。刪除只會從選單移除，已記的花費不受影響。</p>
-  <div class="flex flex-wrap gap-1.5 mb-2.5">${Object.values(CATS).map(t => `<span class="px-2.5 py-1 rounded-full bg-[#F5EFE6] text-[#7D6857] border border-[#E6DCCB]">${esc(t)}</span>`).join('')}${customCats().map((k, i) => `<span class="px-2.5 py-1 rounded-full bg-[#EEF4EE] text-[#4E7051] border border-[#CFE0D0] flex items-center gap-1 font-bold">${esc(catLabel(k))}<button onclick="delCat(${i})" class="text-[#88AB8E] hover:text-[#C85A5A]" title="刪除">✕</button></span>`).join('')}</div>
-  <form class="flex gap-2" onsubmit="addCatForm(event)"><input name="c" class="in" maxlength="12" placeholder="例: 🍺 居酒屋" required><button class="sbtn bg-[#6A8D6D] !px-3.5">新增</button></form></div>
-  <div class="flex gap-2"><button onclick="exportCsv()" class="flex-1 py-2.5 rounded-2xl border-2 border-[#E6DCCB] bg-[#FFFDF9] font-bold text-[#5C493C] hover:bg-[#F5EFE6]"><i class="fa-solid fa-file-csv mr-1 text-[#6A8D6D]"></i>匯出 CSV</button>${isOwner() ? '<button onclick="delLedger()" class="flex-1 py-2.5 rounded-2xl border-2 border-[#ECC8C8] bg-[#FFFDF9] font-bold text-[#C85A5A] hover:bg-[#FDF2F2]"><i class="fa-solid fa-trash mr-1"></i>刪除手帳</button>' : ''}</div>`;
+  <div class="card"><h4 class="text-xs font-black text-[#354354] mb-2"><i class="fa-solid fa-user-group text-[#6FA3C7] mr-1"></i> 共編夥伴</h4><div id="collab" class="space-y-1.5 mb-2.5">載入中…</div>${isOwner() ? `<form class="flex gap-2" onsubmit="addCollab(event)"><input name="e" type="email" class="in" placeholder="對方註冊的 Email" required><button class="sbtn bg-[#6FA3C7] !px-3.5">邀請</button></form>${(fp => fp ? `<form class="mt-2.5 space-y-1.5" onsubmit="inviteChecked(event)">${fp}<button class="sbtn bg-[#6FA3C7] !px-3.5">邀請勾選的好友</button></form>` : '')(friendPicker(collab.map(u => String(u.email).toLowerCase())))}` : ''}</div>
+  <div class="card"><h4 class="text-xs font-black text-[#354354] mb-1"><i class="fa-solid fa-link text-[#6C8EAD] mr-1"></i> 成員與帳號對應</h4><p class="text-[10px] text-[#808D98] mb-2">對應後，還款確認只有本人帳號能勾選自己的欄位。${isOwner() ? '' : '（僅擁有者可修改）'}</p>
+  ${L.members.map((m, i) => `<div class="flex items-center justify-between gap-2 py-1 border-b border-dashed border-[#E3ECF3] last:border-0"><span class="truncate font-bold text-[#354354]">${esc(dn(m))}</span><select class="border border-[#D6E2E9] rounded-xl px-2 py-1 bg-[#F3F7FB] w-40" ${isOwner() ? '' : 'disabled'} onchange="setLink(${i},this.value)"><option value="">未對應</option>${collab.map(u => `<option value="${u.user_id}" ${links()[m] === u.user_id ? 'selected' : ''}>${esc(u.nickname || u.email)}</option>`).join('')}</select></div>`).join('') || '<p class="text-[#808D98]">尚無成員</p>'}</div>
+  <div class="card"><h4 class="text-xs font-black text-[#354354] mb-1"><i class="fa-solid fa-tags text-[#5E9C8A] mr-1"></i> 自訂花費分類貼紙</h4><p class="text-[10px] text-[#808D98] mb-2">新增的分類全部共編者都能選。刪除只會從選單移除，已記的花費不受影響。</p>
+  <div class="flex flex-wrap gap-1.5 mb-2.5">${Object.values(CATS).map(t => `<span class="px-2.5 py-1 rounded-full bg-[#EEF3F8] text-[#5F6E7E] border border-[#D6E2E9]">${esc(t)}</span>`).join('')}${customCats().map((k, i) => `<span class="px-2.5 py-1 rounded-full bg-[#EAF3F0] text-[#3F7566] border border-[#CBE3DC] flex items-center gap-1 font-bold">${esc(catLabel(k))}<button onclick="delCat(${i})" class="text-[#8DB5A8] hover:text-[#C85A5A]" title="刪除">✕</button></span>`).join('')}</div>
+  <form class="flex gap-2" onsubmit="addCatForm(event)"><input name="c" class="in" maxlength="12" placeholder="例: 🍺 居酒屋" required><button class="sbtn bg-[#5E9C8A] !px-3.5">新增</button></form></div>
+  <div class="flex gap-2"><button onclick="exportCsv()" class="flex-1 py-2.5 rounded-2xl border-2 border-[#D6E2E9] bg-[#FFFFFF] font-bold text-[#455566] hover:bg-[#EEF3F8]"><i class="fa-solid fa-file-csv mr-1 text-[#5E9C8A]"></i>匯出 CSV</button>${isOwner() ? '<button onclick="delLedger()" class="flex-1 py-2.5 rounded-2xl border-2 border-[#ECC8C8] bg-[#FFFFFF] font-bold text-[#C85A5A] hover:bg-[#FDF2F2]"><i class="fa-solid fa-trash mr-1"></i>刪除手帳</button>' : ''}</div>`;
 }
 async function addCatForm(e) { e.preventDefault(); const k = await addCustomCat(new FormData(e.target).get('c')); if (k) { toast('已新增分類貼紙'); render(); } }
 async function delCat(i) {
@@ -772,7 +772,7 @@ async function autoRate(f) {
 }
 function loadCollab() {
   const box = $('#collab'); if (!box) return;
-  box.innerHTML = collab.map(u => `<div class="flex justify-between items-center bg-[#F9F5EE] border border-[#E6DCCB] rounded-xl px-2.5 py-1.5"><span><b>${esc(u.nickname || '')}</b> <span class="text-[#8C7A6B]">${esc(u.email)}</span></span>${isOwner() && u.user_id !== user.id ? `<button class="text-[#C85A5A] font-bold" onclick="rmCollab('${u.user_id}')">移除</button>` : u.user_id === L.owner_id ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#FBF1E3] text-[#9C6644] font-bold">手帳主人</span>' : ''}</div>`).join('');
+  box.innerHTML = collab.map(u => `<div class="flex justify-between items-center bg-[#F3F7FB] border border-[#D6E2E9] rounded-xl px-2.5 py-1.5"><span><b>${esc(u.nickname || '')}</b> <span class="text-[#808D98]">${esc(u.email)}</span></span>${isOwner() && u.user_id !== user.id ? `<button class="text-[#C85A5A] font-bold" onclick="rmCollab('${u.user_id}')">移除</button>` : u.user_id === L.owner_id ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#EAF1F8] text-[#D76A7E] font-bold">手帳主人</span>' : ''}</div>`).join('');
 }
 async function addCollab(e) { e.preventDefault(); const { error } = await sb.rpc('add_collaborator', { lid: L.id, mail: new FormData(e.target).get('e') }); if (error) return toast(error.message, 1); toast('已加入共編'); e.target.reset(); load(); }
 async function rmCollab(uid) { if (!confirm('移除這位共編者？')) return; const { error } = await sb.rpc('remove_collaborator', { lid: L.id, uid }); if (error) return toast(error.message, 1); load(); }
@@ -799,13 +799,13 @@ async function syncUI() {
 }
 function imgRow(k, name, hint) {
   const v = ui(k);
-  return `<div class="flex items-center gap-2.5 bg-[#F9F5EE] border border-[#E6DCCB] rounded-2xl p-2"><div class="w-12 h-12 rounded-xl overflow-hidden bg-[#EBE1D3] border border-[#DFD3C3] flex-shrink-0">${v ? `<img src="${v}" class="w-full h-full object-cover">` : '<div class="w-full h-full flex items-center justify-center text-[#9E8E7E]"><i class="fa-regular fa-image"></i></div>'}</div>
-  <div class="min-w-0 flex-1"><p class="font-bold text-[#4A3B32]">${name}</p><p class="text-[10px] text-[#8C7A6B]">${hint}</p></div>
-  <div class="flex flex-col gap-1 items-end"><label class="sbtn bg-[#9C6644] cursor-pointer">上傳<input type="file" accept="image/*" class="hidden" onchange="pickImg('${k}',this.files[0]);this.value=''"></label>${v ? `<button class="text-[10px] px-2 py-0.5 rounded-full border border-[#DFD3C3] text-[#7D6857] whitespace-nowrap" onclick="resetImg('${k}')">還原預設</button>` : ''}</div></div>`;
+  return `<div class="flex items-center gap-2.5 bg-[#F3F7FB] border border-[#D6E2E9] rounded-2xl p-2"><div class="w-12 h-12 rounded-xl overflow-hidden bg-[#DCE5EC] border border-[#D8E0E7] flex-shrink-0">${v ? `<img src="${v}" class="w-full h-full object-cover">` : '<div class="w-full h-full flex items-center justify-center text-[#8C98A3]"><i class="fa-regular fa-image"></i></div>'}</div>
+  <div class="min-w-0 flex-1"><p class="font-bold text-[#354354]">${name}</p><p class="text-[10px] text-[#808D98]">${hint}</p></div>
+  <div class="flex flex-col gap-1 items-end"><label class="sbtn bg-[#D76A7E] cursor-pointer">上傳<input type="file" accept="image/*" class="hidden" onchange="pickImg('${k}',this.files[0]);this.value=''"></label>${v ? `<button class="text-[10px] px-2 py-0.5 rounded-full border border-[#D8E0E7] text-[#5F6E7E] whitespace-nowrap" onclick="resetImg('${k}')">還原預設</button>` : ''}</div></div>`;
 }
 function bannerBox(k, icon, grad, label) {
-  const v = safeImg(L[BK[k]]), btn = 'bg-[#4A3B32]/55 text-white text-[10px] px-2.5 py-1 rounded-full backdrop-blur-sm cursor-pointer hover:bg-[#4A3B32]/75 transition';
-  return `<div class="relative rounded-2xl overflow-hidden border-2 border-[#E6DCCB] ${v ? 'bg-[#F5EFE6]' : 'h-24 bg-gradient-to-r ' + grad}" style="box-shadow:0 3px 0 #E6DCCB">${v ? `<img src="${v}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-60"><img src="${v}" alt="橫幅" class="relative block mx-auto max-w-full" style="max-height:14rem">` : `<div class="w-full h-full flex items-center justify-center text-white gap-2"><i class="fa-solid fa-${icon} text-xl"></i><span class="font-black text-sm tracking-wide">${label}</span></div>`}
+  const v = safeImg(L[BK[k]]), btn = 'bg-[#354354]/55 text-white text-[10px] px-2.5 py-1 rounded-full backdrop-blur-sm cursor-pointer hover:bg-[#354354]/75 transition';
+  return `<div class="relative rounded-2xl overflow-hidden border-2 border-[#D6E2E9] ${v ? 'bg-[#EEF3F8]' : 'h-24 bg-gradient-to-r ' + grad}" style="box-shadow:0 3px 0 #D6E2E9">${v ? `<img src="${v}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-60"><img src="${v}" alt="橫幅" class="relative block mx-auto max-w-full" style="max-height:14rem">` : `<div class="w-full h-full flex items-center justify-center text-white gap-2"><i class="fa-solid fa-${icon} text-xl"></i><span class="font-black text-sm tracking-wide">${label}</span></div>`}
   <div class="absolute top-2 right-2 flex gap-1.5"><label class="${btn}"><i class="fa-solid fa-camera mr-1"></i>${v ? '更換' : '自訂封面'}<input type="file" accept="image/*" class="hidden" onchange="pickImg('${k}',this.files[0]);this.value=''"></label>${v ? `<button class="${btn}" onclick="resetImg('${k}')"><i class="fa-solid fa-trash mr-1"></i>移除</button>` : ''}</div></div>`;
 }
 async function saveBanner(kind, val) {
@@ -847,10 +847,10 @@ addEventListener('appinstalled', () => { dip = null; $('#h-install').classList.a
 if (isIOS) showInstall();
 async function installApp() {
   if (dip) { dip.prompt(); await dip.userChoice; dip = null; $('#h-install').classList.add('hidden'); closeModal(); return; }
-  const step = (n, t) => `<div class="flex gap-2 items-start"><span class="w-5 h-5 rounded-full bg-[#9C6644] text-white font-bold flex items-center justify-center flex-shrink-0">${n}</span><p class="pt-0.5">${t}</p></div>`;
-  openModal('安裝到主畫面', `<div class="space-y-3 text-[#4A3B32]">${isIOS
-    ? step(1, '用 <b>Safari</b> 開啟本頁（其他瀏覽器無法安裝）') + step(2, '點下方工具列的 <b>分享</b> 圖示 <i class="fa-solid fa-arrow-up-from-bracket text-[#729EA1]"></i>') + step(3, '往下找到並點 <b>加入主畫面</b>，再按「新增」')
-    : step(1, '用 <b>Chrome / Edge</b> 開啟本頁') + step(2, '點瀏覽器右上角選單 <b>⋮</b>') + step(3, '選 <b>安裝應用程式</b>（或「加到主畫面」）') + '<p class="text-[10px] text-[#8C7A6B]">若選單裡找不到，請確認是用 https 網址開啟，並重新整理一次後再試。</p>'}</div>`, 'download');
+  const step = (n, t) => `<div class="flex gap-2 items-start"><span class="w-5 h-5 rounded-full bg-[#D76A7E] text-white font-bold flex items-center justify-center flex-shrink-0">${n}</span><p class="pt-0.5">${t}</p></div>`;
+  openModal('安裝到主畫面', `<div class="space-y-3 text-[#354354]">${isIOS
+    ? step(1, '用 <b>Safari</b> 開啟本頁（其他瀏覽器無法安裝）') + step(2, '點下方工具列的 <b>分享</b> 圖示 <i class="fa-solid fa-arrow-up-from-bracket text-[#6FA3C7]"></i>') + step(3, '往下找到並點 <b>加入主畫面</b>，再按「新增」')
+    : step(1, '用 <b>Chrome / Edge</b> 開啟本頁') + step(2, '點瀏覽器右上角選單 <b>⋮</b>') + step(3, '選 <b>安裝應用程式</b>（或「加到主畫面」）') + '<p class="text-[10px] text-[#808D98]">若選單裡找不到，請確認是用 https 網址開啟，並重新整理一次後再試。</p>'}</div>`, 'download');
 }
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
