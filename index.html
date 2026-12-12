@@ -382,15 +382,17 @@ async function saveNick(ev) {
   if (sync) { const y = await syncMyNames(n); if (y.ok) toast(`已同步更新 ${y.ok} 本手帳裡的成員名稱`); if (y.bad.length) toast('這些手帳沒有改成功：' + y.bad.join('；'), 1); }
   acctModal(); if (L) { load(); }
 }
-function acctModal() {
+function nickEdit() { if (off() || offlineUser) return toast('離線中無法修改暱稱，連線後再試', 1); acctModal(true); setTimeout(() => { const i = document.querySelector('#nick-in'); if (i) { i.focus(); i.select(); } }, 30); }
+function acctModal(edit) {
   openModal('雲端帳號與手帳外觀', `<div class="space-y-3">
-  <div class="bg-[#EEF3F8] border border-[#D6E2E9] rounded-2xl p-3 flex items-center justify-between">
-    <div><p class="font-black text-[#354354] text-sm">${esc(nick())}</p><p class="text-[10px] text-[#808D98]">${esc(user.email)}</p></div>
-    <span class="px-2.5 py-1 rounded-full bg-[#E8F3EF] text-[#3F7566] font-bold text-[10px]"><i class="fa-solid fa-circle text-[7px] mr-1"></i>即時同步中</span>
-  </div>
-  <form onsubmit="saveNick(event)" class="space-y-1"><label class="lbl">我的暱稱 <span class="font-normal text-[#808D98]">(共編夥伴看到的名字)</span></label>
-    <div class="flex gap-1.5"><input name="nick" class="in min-w-0" maxlength="20" value="${esc(nick())}" required><button class="sbtn bg-[#6C8EAD] !px-4 flex-shrink-0">儲存</button></div>
-    <label class="flex items-start gap-1.5 text-[10px] text-[#5F6E7E] cursor-pointer"><input type="checkbox" name="sync" value="1" checked class="mt-0.5"><span>同步更新我在各手帳裡的成員名稱（所有帳目、分攤與還款確認都會一起改）。不勾選則只改暱稱。</span></label></form>
+  <div class="bg-[#EEF3F8] border border-[#D6E2E9] rounded-2xl p-3">${edit ? `<form onsubmit="saveNick(event)" class="space-y-2">
+    <label class="lbl">我的暱稱 <span class="font-normal text-[#808D98]">(共編夥伴看到的名字)</span></label>
+    <input id="nick-in" name="nick" class="in" maxlength="20" value="${esc(nick())}" required>
+    <label class="flex items-start gap-1.5 text-[10px] text-[#5F6E7E] cursor-pointer"><input type="checkbox" name="sync" value="1" checked class="mt-0.5"><span>同步更新我在各手帳裡的成員名稱（所有帳目、分攤與還款確認都會一起改）。不勾選則只改暱稱。</span></label>
+    <div class="flex gap-1.5"><button class="sbtn bg-[#6C8EAD] !px-4 flex-1">儲存</button><button type="button" onclick="acctModal()" class="sbtn bg-[#8C98A3] !px-4 flex-1">取消</button></div></form>`
+  : `<div class="flex items-center justify-between gap-2">
+    <div class="min-w-0"><p class="font-black text-[#354354] text-sm flex items-center gap-1.5"><span class="truncate">${esc(nick())}</span><button onclick="nickEdit()" class="text-[#8C98A3] hover:text-[#6C8EAD] p-1 flex-shrink-0" title="修改暱稱" aria-label="修改暱稱"><i class="fa-solid fa-pen text-[11px]"></i></button></p><p class="text-[10px] text-[#808D98] truncate">${esc(user.email)}</p></div>
+    <span class="px-2.5 py-1 rounded-full bg-[#E8F3EF] text-[#3F7566] font-bold text-[10px] flex-shrink-0"><i class="fa-solid fa-circle text-[7px] mr-1"></i>即時同步中</span></div>`}</div>
   <div class="space-y-1.5"><p class="font-bold text-[#4E5F70]">手帳個人化外觀</p>${imgRow('icon', '手帳小圖示', '頂欄與首頁的貼紙圖示，自動裁成正方形')}${imgRow('bg', '首頁背景圖', '自訂後會顯示專屬封面原圖')}<p class="text-[10px] text-[#808D98]">圖片會同步到你的帳號，在任何裝置登入後都會套用。</p></div>
   ${standalone() ? '' : `<button class="btn bg-[#D76A7E]" onclick="installApp()"><i class="fa-solid fa-download mr-1"></i>安裝到主畫面</button>`}
   <button class="btn bg-[#5F6E7E]" onclick="logout()">登出帳號</button>

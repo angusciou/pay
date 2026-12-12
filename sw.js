@@ -1,5 +1,5 @@
 // 更新網頁後，把版本號 +1，使用者下次開啟就會換成新版
-const VER = 'ledger-v15';
+const VER = 'ledger-v16';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-64.png', './favicon.ico', './icons/shelf.png', './icons/expense.png', './icons/shopping.png', './icons/settings.png', './icons/friends.png', './icons/account.png'];
 
 self.addEventListener('install', e => {
