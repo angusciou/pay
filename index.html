@@ -110,6 +110,18 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
   .tab {
     @apply flex-1 py-1.5 rounded-xl font-bold border-2 transition-all;
   }
+
+  /* 底部導覽：目前所在頁籤上浮，像被抬起的活頁標籤 */
+  .nav-btn { position: relative; transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s, background-color .2s, color .2s; }
+  .nav-active {
+    background: #FFFFFF; border: 2px solid #D6E2E9; border-radius: 1.1rem;
+    transform: translateY(-14px); box-shadow: 0 7px 14px rgba(53, 67, 84, .14), 0 3px 0 #D6E2E9;
+    animation: navRise .32s cubic-bezier(.34, 1.56, .64, 1) both;
+  }
+  .nav-active::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 4px; margin-left: -7px; border-radius: 99px; background: #D76A7E; opacity: .85; }
+  .nav-active img { transform: scale(1.12); }
+  @keyframes navRise { from { transform: translateY(0); box-shadow: 0 0 0 rgba(53, 67, 84, 0); } to { transform: translateY(-14px); } }
+  @media (prefers-reduced-motion: reduce) { .nav-active { animation: none; } .nav-btn { transition: none; } }
 </style>
 </head>
 <body class="h-full text-[#354354] text-xs flex flex-col justify-between overflow-x-hidden">
@@ -395,7 +407,7 @@ function setTab(t) { tab = t; render(); window.scrollTo(0, 0); }
 function render() {
   if (!L) return; if (chart) { chart.destroy(); chart = null; }
   const tabs = [['home', 'house', '書櫃'], ['ex', 'receipt', '花費記帳'], ['sh', 'bag-shopping', '購物清單'], ['cfg', 'gear', '手帳設定']];
-  $('#nav').innerHTML = tabs.map(([k, i, n]) => `<button onclick="${k === 'home' ? 'goHome()' : `setTab('${k}')`}" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-[10px] font-bold transition-all ${tab === k ? 'bg-[#EEF3F8] text-[#D76A7E] scale-105' : 'text-[#8C98A3] hover:text-[#4E5F70]'}">${ico(i, 28, 'text-sm')}<span>${n}</span></button>`).join('');
+  $('#nav').innerHTML = tabs.map(([k, i, n]) => `<button onclick="${k === 'home' ? 'goHome()' : `setTab('${k}')`}" aria-current="${tab === k ? 'page' : 'false'}" class="nav-btn flex flex-col items-center gap-0.5 px-3.5 py-1 rounded-2xl text-[10px] font-bold ${tab === k ? 'nav-active text-[#D76A7E]' : 'text-[#8C98A3] hover:text-[#4E5F70]'}">${ico(i, 28, 'text-sm')}<span>${n}</span></button>`).join('');
   hdr(L.title, `${L.members.length} 位成員${+L.budget ? ' ・預算 ' + fmt(L.budget, 'TWD') : ''}`);
   $('#app').innerHTML = { ex: viewEx, sh: viewSh, cfg: viewCfg }[tab]();
   if (tab === 'ex') drawChart(); if (tab === 'cfg') loadCollab();
