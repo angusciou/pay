@@ -135,11 +135,79 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
   @keyframes navRise { from { transform: translateY(0); box-shadow: 0 0 0 rgba(53, 67, 84, 0); } to { transform: translateY(-14px); } }
   @media (prefers-reduced-motion: reduce) { .nav-active { animation: none; } .nav-btn { transition: none; } }
 </style>
+<style id="cz-css">
+  .cz-hdr{flex-wrap:wrap}
+  .cz-lane{position:relative;flex:1 1 0;min-width:0;height:50px;margin:0 2px}
+  .cz-paper{position:absolute;inset:0;border-radius:999px;overflow:hidden;border:1.5px solid #D6E2E9;background-color:#F4F8FC;box-shadow:0 2px 0 #D6E2E9;
+    background-image:radial-gradient(circle,rgba(150,172,190,.55) 1px,rgba(150,172,190,0) 1.5px);background-size:10px 10px;background-position:4px 4px}
+  .cz-paper::after{content:"";position:absolute;left:0;right:0;bottom:0;height:11px;background:linear-gradient(to bottom,rgba(214,226,233,0),rgba(214,226,233,.85))}
+  .cz-sc{position:absolute;pointer-events:none;-webkit-user-drag:none}
+  .cz-star{animation:cz-twinkle 2.4s ease-in-out infinite}
+  .cz-petal{animation:cz-sway 3.6s ease-in-out infinite}
+  @keyframes cz-twinkle{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+  @keyframes cz-sway{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(1px,-2px) rotate(8deg)}}
+  #cz-grp{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
+  .cz-shadow{position:absolute;left:60px;width:1000px;height:46px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(53,67,84,.18),rgba(53,67,84,0) 70%)}
+  .cz-sp{position:absolute;will-change:transform}
+  .cz-sp img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+  .cz-dog,.cz-cat,.cz-girl{transform-origin:50% 100%}
+  .cz-money,.cz-coin{transform-origin:50% 50%}
+  .cz-dog{animation:cz-bob .34s ease-in-out infinite}
+  .cz-cat{animation:cz-bob .34s ease-in-out -.11s infinite}
+  .cz-girl{animation:cz-bobG .34s ease-in-out -.05s infinite}
+  .cz-money{animation:cz-flap .62s ease-in-out infinite}
+  .cz-coin{animation:cz-flap2 .8s ease-in-out -.2s infinite}
+  @keyframes cz-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-26px) rotate(-2.5deg)}}
+  @keyframes cz-bobG{0%,100%{transform:translateY(0) rotate(1deg)}50%{transform:translateY(-34px) rotate(-1.5deg)}}
+  @keyframes cz-flap{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-26px) rotate(6deg)}}
+  @keyframes cz-flap2{0%,100%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(-34px) rotate(-5deg)}}
+  #cz-grp[data-s=crash] .cz-girl,#cz-grp[data-s=up] .cz-girl,#cz-grp[data-s=crash] .cz-cat,#cz-grp[data-s=up] .cz-cat,#cz-grp[data-s=crash] .cz-dog,#cz-grp[data-s=up] .cz-dog{transform-origin:50% 50%}
+  #cz-grp[data-s=crash] .cz-girl{animation:cz-girlFall .62s cubic-bezier(.3,.1,.6,1) forwards}
+  #cz-grp[data-s=crash] .cz-cat{animation:cz-catFall .66s cubic-bezier(.3,.1,.6,1) forwards}
+  #cz-grp[data-s=crash] .cz-dog{animation:cz-dogFall .62s cubic-bezier(.3,.1,.6,1) .06s forwards}
+  #cz-grp[data-s=crash] .cz-coin{animation:cz-coinPop .9s cubic-bezier(.2,.7,.4,1) forwards}
+  #cz-grp[data-s=crash] .cz-money{animation:cz-moneyPop 1s cubic-bezier(.2,.7,.4,1) forwards}
+  @keyframes cz-girlFall{0%{transform:none}50%{transform:translate(50px,-90px) rotate(42deg)}100%{transform:translate(95px,34px) rotate(88deg)}}
+  @keyframes cz-catFall{0%{transform:none}50%{transform:translate(40px,-130px) rotate(-170deg)}100%{transform:translate(70px,-14px) rotate(-92deg)}}
+  @keyframes cz-dogFall{0%{transform:none}45%{transform:translate(26px,-90px) rotate(-40deg)}100%{transform:translate(52px,-30px) rotate(-88deg)}}
+  @keyframes cz-coinPop{0%{transform:none}40%{transform:translate(-130px,-190px) rotate(-240deg)}100%{transform:translate(-40px,40px) rotate(-360deg)}}
+  @keyframes cz-moneyPop{0%{transform:none}40%{transform:translate(-100px,-140px) rotate(-30deg)}70%{transform:translate(-60px,-30px) rotate(14deg)}100%{transform:translate(-30px,20px) rotate(10deg)}}
+  #cz-grp[data-s=up] .cz-girl{animation:cz-girlUp .5s ease-out forwards}
+  #cz-grp[data-s=up] .cz-cat{animation:cz-catUp .5s ease-out forwards}
+  #cz-grp[data-s=up] .cz-dog{animation:cz-dogUp .5s ease-out forwards}
+  #cz-grp[data-s=up] .cz-coin{animation:cz-coinUp .5s ease-out forwards}
+  #cz-grp[data-s=up] .cz-money{animation:cz-moneyUp .5s ease-out forwards}
+  @keyframes cz-girlUp{0%{transform:translate(95px,34px) rotate(88deg)}60%{transform:translate(20px,-14px) rotate(-8deg)}100%{transform:none}}
+  @keyframes cz-catUp{0%{transform:translate(70px,-14px) rotate(-92deg)}60%{transform:translate(20px,-16px) rotate(8deg)}100%{transform:none}}
+  @keyframes cz-dogUp{0%{transform:translate(52px,-30px) rotate(-88deg)}60%{transform:translate(14px,-14px) rotate(6deg)}100%{transform:none}}
+  @keyframes cz-coinUp{0%{transform:translate(-40px,40px) rotate(-360deg)}100%{transform:none}}
+  @keyframes cz-moneyUp{0%{transform:translate(-30px,20px) rotate(10deg)}100%{transform:none}}
+  .cz-puff{position:absolute;width:46px;height:46px;border-radius:50%;background:#fff;border:6px solid #D6E2E9;opacity:0;animation:cz-puff .62s ease-out forwards;pointer-events:none}
+  @keyframes cz-puff{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(-90px,-26px) scale(1.7)}}
+  .cz-fx{position:absolute;pointer-events:none;opacity:0;z-index:4}
+  #cz-bubble{font-weight:900;font-size:12px;color:#fff;background:#D76A7E;border:2px solid #fff;border-radius:13px;padding:0 9px 1px;white-space:nowrap;box-shadow:0 2px 0 rgba(53,67,84,.15);transform-origin:50% 100%;line-height:16px}
+  #cz-bubble.show{animation:cz-pop .45s cubic-bezier(.2,1.6,.4,1) forwards}
+  #cz-bubble.hide{opacity:0;transition:opacity .25s}
+  @keyframes cz-pop{0%{opacity:0;transform:scale(.2) rotate(-12deg)}100%{opacity:1;transform:scale(1) rotate(-4deg)}}
+  .cz-dz{color:#F4C44E;font-size:14px;line-height:1;text-shadow:0 0 3px #fff}
+  .cz-dz.show{animation:cz-orbit 1s linear infinite;opacity:1}
+  @keyframes cz-orbit{0%{transform:translate(-10px,1px) rotate(0)}25%{transform:translate(0,-3px) rotate(90deg)}50%{transform:translate(10px,1px) rotate(180deg)}75%{transform:translate(0,4px) rotate(270deg)}100%{transform:translate(-10px,1px) rotate(360deg)}}
+  .cz-hit-l{animation:cz-hitL .42s ease-out}
+  .cz-hit-r{animation:cz-hitR .42s ease-out}
+  @keyframes cz-hitL{0%{transform:translateX(-5px)}35%{transform:translateX(3px)}65%{transform:translateX(-2px)}100%{transform:none}}
+  @keyframes cz-hitR{0%{transform:translateX(5px)}35%{transform:translateX(-3px)}65%{transform:translateX(2px)}100%{transform:none}}
+  @media (max-width:640px){
+    .cz-lane{order:3;flex:1 0 100%;height:54px;margin:2px 0 0}
+    .cz-hdr > div:first-child{flex:1 1 0;min-width:0}
+    .cz-hdr > div:last-child{margin-left:auto}
+  }
+  @media (prefers-reduced-motion:reduce){.cz-lane *{animation:none!important}.cz-hit-l,.cz-hit-r{animation:none!important}}
+</style>
 </head>
 <body class="h-full text-[#354354] text-xs flex flex-col justify-between overflow-x-hidden">
 
 <!-- 頂部牛皮紙標題欄 -->
-<header class="relative z-30 bg-[#FFFFFF]/95 backdrop-blur-sm border-b-2 border-[#D6E2E9] px-3.5 py-2.5 flex items-center justify-between flex-shrink-0">
+<header class="cz-hdr relative z-30 bg-[#FFFFFF]/95 backdrop-blur-sm border-b-2 border-[#D6E2E9] px-3.5 py-2.5 flex items-center justify-between gap-2.5 flex-shrink-0">
   <div class="flex items-center space-x-2.5 min-w-0 cursor-pointer group" onclick="goHome()">
     <div id="h-logo" class="bg-[#D76A7E] text-[#FFFFFF] w-8 h-8 rounded-2xl border-2 border-[#D6E2E9] overflow-hidden flex items-center justify-center font-bold text-sm shadow-sm flex-shrink-0 group-hover:rotate-6 transition-transform">
       <i class="fa-solid fa-book-open"></i>
@@ -149,6 +217,7 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
       <p id="h-sub" class="text-fs10 text-[#808D98] truncate">點擊返回手帳首頁</p>
     </div>
   </div>
+  <div id="cz-lane" class="cz-lane" role="presentation" aria-hidden="true"></div>
   <div class="flex items-center gap-1.5 flex-shrink-0 text-xs">
     <button id="h-install" onclick="installApp()" class="hidden bg-[#D76A7E] hover:bg-[#BE5569] text-white px-2.5 py-1 rounded-full font-bold shadow-sm">
       <i class="fa-solid fa-download mr-1"></i>安裝
@@ -1255,6 +1324,66 @@ async function installApp() {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 init();
+</script>
+<script id="cz-js">
+/* 頂欄追錢動畫：角色在標題與按鈕之間的空白左右奔跑，撞到兩側會跌倒再爬起來 */
+(() => {
+  const lane = document.getElementById('cz-lane');
+  if (!lane || !window.requestAnimationFrame) return;
+  const GW = 1191, GH = 560;
+  const SPR = { dog: [0, 348, 272, 212], cat: [299, 322, 255, 222], girl: [537, 103, 391, 457], money: [961, 164, 230, 157], coin: [921, 0, 264, 165] };
+  const DEC = [['petal0', 12, 8, .27, 54, 34], ['star0', 22, 22, .3, 34, 32], ['star1', 41, 10, .27, 40, 34], ['petal3', 55, 26, .27, 44, 42], ['star3', 70, 12, .27, 36, 38], ['star4', 84, 20, .27, 42, 50], ['petal4', 93, 10, .3, 32, 30]];
+  const IMG = n => `images/chase/${n}.webp`;
+  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  lane.innerHTML = '<div class="cz-paper">' + DEC.map(([n, px, py, sc, w, h], i) =>
+      `<img class="cz-sc ${n[0] === 's' ? 'cz-star' : 'cz-petal'}" alt="" draggable="false" style="left:${px}%;top:${py}%;width:${Math.round(w * sc)}px;height:${Math.round(h * sc)}px;animation-delay:-${(i * .37).toFixed(2)}s" src="${IMG(n)}">`).join('') + '</div>' +
+    `<div id="cz-grp" data-s="run" style="width:${GW}px;height:${GH}px"><div class="cz-shadow" style="top:${GH - 34}px"></div>` +
+      ['dog', 'cat', 'girl', 'money', 'coin'].map(n => { const [l, t, w, h] = SPR[n]; return `<div class="cz-sp cz-${n}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px"><img alt="" draggable="false" src="${IMG(n)}"></div>`; }).join('') + '</div>' +
+    '<div class="cz-fx" id="cz-bubble">哎呀！</div>' + [0, 1, 2].map(i => `<div class="cz-fx cz-dz" id="cz-dz${i}">✦</div>`).join('');
+
+  const grp = document.getElementById('cz-grp'), bubble = document.getElementById('cz-bubble'), dz = [0, 1, 2].map(i => document.getElementById('cz-dz' + i));
+  let S = 0.08, LW = 300, LH = 50, GBOT = 46, x = 0, dir = 1, mode = 'run', last = 0, visible = true, puffT = 0, timers = [];
+  const gw = () => GW * S, xmin = () => 6, xmax = () => Math.max(xmin(), LW - gw() - 6);
+  const fit = () => { LW = lane.clientWidth || LW; LH = lane.clientHeight || LH; GBOT = LH - 4; S = (LH - 7) / GH; };
+  const place = () => { grp.style.transform = `translate(${x - GW * (1 - S) / 2}px,${GBOT - GH * (1 + S) / 2}px) scale(${dir * S},${S})`; };
+  const loc = (lx, ly) => ({ x: dir > 0 ? x + lx * S : x + (GW - lx) * S, y: GBOT - (GH - ly) * S });
+  const clr = () => { timers.forEach(clearTimeout); timers = []; };
+  const setS = s => { grp.dataset.s = s; };
+  const hit = (el, c) => { if (!el) return; el.classList.remove('cz-hit-l', 'cz-hit-r'); void el.offsetWidth; el.classList.add(c); };
+  function puff() { const p = document.createElement('div'); p.className = 'cz-puff'; p.style.left = '10px'; p.style.top = (GH - 70) + 'px'; grp.appendChild(p); setTimeout(() => p.remove(), 700); }
+
+  function crash(side) {
+    if (mode !== 'run') return;
+    mode = 'crash'; setS('crash'); clr();
+    hit(side > 0 ? lane.nextElementSibling : lane.previousElementSibling, side > 0 ? 'cz-hit-r' : 'cz-hit-l');
+    const b = loc(700, 0); bubble.style.left = (b.x - 24) + 'px'; bubble.style.top = '-9px'; bubble.className = 'cz-fx show';
+    const h = loc(1040, 0);
+    dz.forEach((e, i) => { e.style.left = (h.x - 4) + 'px'; e.style.top = '8px'; e.className = 'cz-fx cz-dz show'; e.style.animationDelay = (-i / 3) + 's'; });
+    timers.push(setTimeout(() => { bubble.className = 'cz-fx hide'; }, 1500));
+    timers.push(setTimeout(() => { setS('up'); mode = 'up'; dz.forEach(e => { e.className = 'cz-fx cz-dz'; }); }, 1750));
+    timers.push(setTimeout(() => { dir = -dir; mode = 'run'; setS('run'); bubble.className = 'cz-fx'; }, 2300));
+  }
+  function frame(t) {
+    requestAnimationFrame(frame);
+    if (!last) last = t;
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    if (!visible || document.hidden || lane.offsetParent === null) return;
+    if (mode === 'run') {
+      x += dir * Math.max(42, (LW - gw()) / 4) * dt;
+      puffT += dt; if (puffT > .16) { puffT = 0; puff(); }
+      if (x >= xmax()) { x = xmax(); place(); crash(1); return; }
+      if (x <= xmin()) { x = xmin(); place(); crash(-1); return; }
+    }
+    place();
+  }
+  lane.addEventListener('click', () => { if (mode === 'run') dir = -dir; });
+  if (window.ResizeObserver) new ResizeObserver(() => { fit(); x = Math.min(Math.max(x, xmin()), xmax()); place(); }).observe(lane);
+  if (window.IntersectionObserver) new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(lane);
+  fit(); x = (xmin() + xmax()) / 2; place();
+  window.__cz = { crash, get mode() { return mode; }, get dir() { return dir; }, get x() { return x; }, set x(v) { x = v; }, set dir(v) { dir = v; } };
+  if (!reduce) requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
