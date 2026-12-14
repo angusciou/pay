@@ -138,17 +138,19 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
 <style id="cz-css">
   .cz-hdr{flex-wrap:wrap}
   .cz-lane{position:relative;flex:1 1 0;min-width:0;height:50px;margin:0 2px}
-  .cz-paper{position:absolute;inset:0;border-radius:999px;overflow:hidden;border:1.5px solid #D6E2E9;background-color:#FAF6E7;box-shadow:0 2px 0 #D6E2E9;
-    background-image:radial-gradient(circle,rgba(205,190,168,.85) 1px,rgba(205,190,168,0) 1.6px);background-size:9px 9px;background-position:4px 4px}
+  .cz-paper{position:absolute;inset:0;border-radius:999px;overflow:hidden;border:1.5px solid #D6E2E9;background-color:#F4F8FC;box-shadow:0 2px 0 #D6E2E9;
+    background-image:radial-gradient(circle,rgba(150,172,190,.6) 1px,rgba(150,172,190,0) 1.6px);background-size:9px 9px;background-position:4px 4px}
   .cz-bg{position:absolute;bottom:3px;height:auto;pointer-events:none;-webkit-user-drag:none}
-  .cz-paper::after{content:"";position:absolute;left:0;right:0;bottom:0;height:11px;background:linear-gradient(to bottom,rgba(226,214,190,0),rgba(226,214,190,.55))}
+  .cz-paper::after{content:"";position:absolute;left:0;right:0;bottom:0;height:11px;background:linear-gradient(to bottom,rgba(214,226,233,0),rgba(214,226,233,.8))}
   .cz-sc{position:absolute;pointer-events:none;-webkit-user-drag:none}
   .cz-star{animation:cz-twinkle 2.4s ease-in-out infinite}
   .cz-petal{animation:cz-sway 3.6s ease-in-out infinite}
+  .cz-cloud{animation:cz-drift 7s ease-in-out infinite}
+  @keyframes cz-drift{0%,100%{transform:translateX(-3px)}50%{transform:translateX(4px)}}
   @keyframes cz-twinkle{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
   @keyframes cz-sway{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(1px,-2px) rotate(8deg)}}
   #cz-grp{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
-  .cz-shadow{position:absolute;left:60px;width:1000px;height:46px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(110,90,60,.2),rgba(110,90,60,0) 70%)}
+  .cz-shadow{position:absolute;left:60px;width:1000px;height:46px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(53,67,84,.2),rgba(53,67,84,0) 70%)}
   .cz-sp{position:absolute;will-change:transform}
   .cz-sp img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
   .cz-dog,.cz-cat,.cz-girl{transform-origin:50% 100%}
@@ -183,7 +185,7 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
   @keyframes cz-dogUp{0%{transform:translate(52px,-30px) rotate(-88deg)}60%{transform:translate(14px,-14px) rotate(6deg)}100%{transform:none}}
   @keyframes cz-coinUp{0%{transform:translate(-40px,40px) rotate(-360deg)}100%{transform:none}}
   @keyframes cz-moneyUp{0%{transform:translate(-30px,20px) rotate(10deg)}100%{transform:none}}
-  .cz-puff{position:absolute;width:46px;height:46px;border-radius:50%;background:#fff;border:6px solid #EADFC6;opacity:0;animation:cz-puff .62s ease-out forwards;pointer-events:none}
+  .cz-puff{position:absolute;width:46px;height:46px;border-radius:50%;background:#fff;border:6px solid #D6E2E9;opacity:0;animation:cz-puff .62s ease-out forwards;pointer-events:none}
   @keyframes cz-puff{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(-90px,-26px) scale(1.7)}}
   .cz-fx{position:absolute;pointer-events:none;opacity:0;z-index:4}
   #cz-bubble{font-weight:900;font-size:12px;color:#fff;background:#D76A7E;border:2px solid #fff;border-radius:13px;padding:0 9px 1px;white-space:nowrap;box-shadow:0 2px 0 rgba(53,67,84,.15);transform-origin:50% 100%;line-height:16px}
@@ -1333,13 +1335,28 @@ init();
   if (!lane || !window.requestAnimationFrame) return;
   const GW = 1191, GH = 560;
   const SPR = { dog: [0, 348, 272, 212], cat: [299, 322, 255, 222], girl: [537, 103, 391, 457], money: [961, 164, 230, 157], coin: [921, 0, 264, 165] };
-  const DEC = [['petal0', .05, 8, .27, 54, 34], ['star0', .2, 22, .3, 34, 32], ['star1', .4, 10, .27, 40, 34], ['petal3', .55, 26, .27, 44, 42], ['star3', .7, 12, .27, 36, 38], ['star4', .85, 20, .27, 42, 50], ['petal4', .95, 10, .3, 32, 30]];
+  // 中間空白的點綴小圖：[圖, 寬, 高, 位置('g' 貼地 / 數字=離頂端 px), 動畫]，依剩餘空間取前 n 個均勻排開（順序已讓不同種類交錯）
+  const SVG = {
+    bush: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><path d="M3 19C0 12 6 8 11 10 12 3 22 2 25 8 31 5 38 10 36 19Z" fill="#A9C5A2" stroke="#7B8F70" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 15c3-3 6-3 8 0M22 14c3-3 6-3 8 0" fill="none" stroke="#8FAE88" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    flowers: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 24"><path d="M14 23V9M7 23V13M21 23V12M3 23c2-3 3-4 4-4M25 23c-2-3-3-4-4-4" fill="none" stroke="#7FA37A" stroke-width="1.6" stroke-linecap="round"/><circle cx="14" cy="7" r="4" fill="#F2A6B8" stroke="#C9788C" stroke-width="1.1"/><circle cx="7" cy="11" r="3.2" fill="#F6D26B" stroke="#C9A24A" stroke-width="1.1"/><circle cx="21" cy="10" r="3.4" fill="#F2A6B8" stroke="#C9788C" stroke-width="1.1"/></svg>',
+    rock: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 14"><path d="M2 13C1 8 5 3 11 3c6 0 11 3 11 10Z" fill="#CBD6DF" stroke="#8FA0B0" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 8c2-2 5-2 7-1" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".8"/></svg>',
+    mush: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 22"><rect x="7.5" y="10" width="5" height="10" rx="2.2" fill="#FFF3DD" stroke="#B89A72" stroke-width="1.2"/><path d="M2 11C2 4 7 1 10 1s8 3 8 10Z" fill="#D76A7E" stroke="#A8485C" stroke-width="1.3" stroke-linejoin="round"/><circle cx="7" cy="6.5" r="1.5" fill="#fff"/><circle cx="12.5" cy="5" r="1.2" fill="#fff"/><circle cx="14" cy="8.5" r="1" fill="#fff"/></svg>',
+    cloud: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24"><path d="M9 22C2 22 1 13 8 12c0-7 10-9 14-3 3-6 14-4 14 4 8-1 10 9 2 9Z" fill="#fff" stroke="#BFD3E0" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+  };
+  const dataSvg = k => 'data:image/svg+xml,' + encodeURIComponent(SVG[k]);
+  const DEC = [
+    { n: 'grove', w: 47, h: 25, y: 'g' }, { n: 'cloud', w: 28, h: 14, y: 5, a: 'cloud' }, { n: 'flowers', w: 14, h: 12, y: 'g' }, { n: 'star0', w: 10, h: 10, y: 8, a: 'star' },
+    { n: 'bush', w: 24, h: 12, y: 'g' }, { n: 'trail1', w: 62, h: 23, y: 3 }, { n: 'rock', w: 11, h: 7, y: 'g' }, { n: 'petal0', w: 14, h: 9, y: 22, a: 'petal' },
+    { n: 'mush', w: 9, h: 10, y: 'g' }, { n: 'star1', w: 11, h: 9, y: 6, a: 'star' }, { n: 'bush', w: 16, h: 8, y: 'g' }, { n: 'cloud', w: 20, h: 10, y: 14, a: 'cloud' },
+    { n: 'flowers', w: 12, h: 10, y: 'g' }, { n: 'petal3', w: 12, h: 12, y: 20, a: 'petal' }, { n: 'grove', w: 36, h: 19, y: 'g', f: 1 }, { n: 'star3', w: 10, h: 11, y: 10, a: 'star' },
+    { n: 'rock', w: 8, h: 5, y: 'g' }, { n: 'trail2', w: 36, h: 14, y: 4 }, { n: 'star4', w: 10, h: 12, y: 16, a: 'star' }, { n: 'mush', w: 8, h: 9, y: 'g' }, { n: 'petal4', w: 10, h: 9, y: 8, a: 'petal' }
+  ];
   const BGL = [856, 294], BGR = [496, 266];   // 背景兩塊的原始尺寸（左：山丘村莊；右：小村莊）
   const IMG = n => `images/chase/${n}.webp`;
   const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  lane.innerHTML = '<div class="cz-paper"><img class="cz-bg" id="cz-bgl" alt="" draggable="false" src="' + IMG('bg-left') + '" style="left:0"><img class="cz-bg" id="cz-bgr" alt="" draggable="false" src="' + IMG('bg-right') + '" style="right:0">' + DEC.map(([n, px, py, sc, w, h], i) =>
-      `<img class="cz-sc ${n[0] === 's' ? 'cz-star' : 'cz-petal'}" alt="" draggable="false" style="left:0;top:${py}%;width:${Math.round(w * sc)}px;height:${Math.round(h * sc)}px;animation-delay:-${(i * .37).toFixed(2)}s" src="${IMG(n)}">`).join('') + '</div>' +
+  lane.innerHTML = '<div class="cz-paper"><img class="cz-bg" id="cz-bgl" alt="" draggable="false" src="' + IMG('bg-left') + '" style="left:0"><img class="cz-bg" id="cz-bgr" alt="" draggable="false" src="' + IMG('bg-right') + '" style="right:0">' + DEC.map((d, i) =>
+      `<img class="cz-sc${d.a ? ' cz-' + d.a : ''}" alt="" draggable="false" style="left:0;${d.y === 'g' ? 'bottom:4px' : 'top:' + d.y + 'px'};width:${d.w}px;height:${d.h}px;${d.f ? 'transform:scaleX(-1);' : ''}animation-delay:-${(i * .37).toFixed(2)}s" src="${SVG[d.n] ? dataSvg(d.n) : IMG(d.n)}">`).join('') + '</div>' +
     `<div id="cz-grp" data-s="run" style="width:${GW}px;height:${GH}px"><div class="cz-shadow" style="top:${GH - 34}px"></div>` +
       ['dog', 'cat', 'girl', 'money', 'coin'].map(n => { const [l, t, w, h] = SPR[n]; return `<div class="cz-sp cz-${n}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px"><img alt="" draggable="false" src="${IMG(n)}"></div>`; }).join('') + '</div>' +
     '<div class="cz-fx" id="cz-bubble">哎呀！</div>' + [0, 1, 2].map(i => `<div class="cz-fx cz-dz" id="cz-dz${i}">✦</div>`).join('');
@@ -1354,7 +1371,13 @@ init();
     const k = Math.min((LH - 8) / BGL[1], LW * .8 / (BGL[0] + BGR[0])), lw = BGL[0] * k, rw = BGR[0] * k;
     bgl.style.width = lw + 'px'; bgr.style.width = rw + 'px';
     const span = LW - lw - rw - 16;
-    decs.forEach((e, i) => { const fr = DEC[i][1]; e.style.display = span > 36 ? '' : 'none'; e.style.left = (lw + 8 + fr * (span - DEC[i][4] * DEC[i][3])) + 'px'; });
+    const n = Math.max(0, Math.min(DEC.length, Math.floor(span / 24))), gap = span / Math.max(1, n);
+    decs.forEach((e, i) => {
+      if (i >= n) { e.style.display = 'none'; return; }
+      e.style.display = '';
+      const jit = ((i * 7) % 5 - 2) * gap * .08;                 // 固定的小幅位移，讓排列不死板
+      e.style.left = Math.max(lw + 4, lw + 8 + (i + .5) * gap - DEC[i].w / 2 + jit) + 'px';
+    });
   };
   const place = () => { grp.style.transform = `translate(${x - GW * (1 - S) / 2}px,${GBOT - GH * (1 + S) / 2}px) scale(${dir * S},${S})`; };
   const loc = (lx, ly) => ({ x: dir > 0 ? x + lx * S : x + (GW - lx) * S, y: GBOT - (GH - ly) * S });
@@ -1380,7 +1403,7 @@ init();
     const dt = Math.min(.05, (t - last) / 1000); last = t;
     if (!visible || document.hidden || lane.offsetParent === null) return;
     if (mode === 'run') {
-      x += dir * Math.max(42, (LW - gw()) / 4) * dt;
+      x += dir * (LW > 480 ? 44 : 40) * dt;   // 固定慢速，不再隨跑道變寬而加快
       puffT += dt; if (puffT > .16) { puffT = 0; puff(); }
       if (x >= xmax()) { x = xmax(); place(); crash(1); return; }
       if (x <= xmin()) { x = xmin(); place(); crash(-1); return; }
