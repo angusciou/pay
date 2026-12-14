@@ -138,16 +138,17 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
 <style id="cz-css">
   .cz-hdr{flex-wrap:wrap}
   .cz-lane{position:relative;flex:1 1 0;min-width:0;height:50px;margin:0 2px}
-  .cz-paper{position:absolute;inset:0;border-radius:999px;overflow:hidden;border:1.5px solid #D6E2E9;background-color:#F4F8FC;box-shadow:0 2px 0 #D6E2E9;
-    background-image:radial-gradient(circle,rgba(150,172,190,.55) 1px,rgba(150,172,190,0) 1.5px);background-size:10px 10px;background-position:4px 4px}
-  .cz-paper::after{content:"";position:absolute;left:0;right:0;bottom:0;height:11px;background:linear-gradient(to bottom,rgba(214,226,233,0),rgba(214,226,233,.85))}
+  .cz-paper{position:absolute;inset:0;border-radius:999px;overflow:hidden;border:1.5px solid #D6E2E9;background-color:#FAF6E7;box-shadow:0 2px 0 #D6E2E9;
+    background-image:radial-gradient(circle,rgba(205,190,168,.85) 1px,rgba(205,190,168,0) 1.6px);background-size:9px 9px;background-position:4px 4px}
+  .cz-bg{position:absolute;bottom:3px;height:auto;pointer-events:none;-webkit-user-drag:none}
+  .cz-paper::after{content:"";position:absolute;left:0;right:0;bottom:0;height:11px;background:linear-gradient(to bottom,rgba(226,214,190,0),rgba(226,214,190,.55))}
   .cz-sc{position:absolute;pointer-events:none;-webkit-user-drag:none}
   .cz-star{animation:cz-twinkle 2.4s ease-in-out infinite}
   .cz-petal{animation:cz-sway 3.6s ease-in-out infinite}
   @keyframes cz-twinkle{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
   @keyframes cz-sway{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(1px,-2px) rotate(8deg)}}
   #cz-grp{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
-  .cz-shadow{position:absolute;left:60px;width:1000px;height:46px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(53,67,84,.18),rgba(53,67,84,0) 70%)}
+  .cz-shadow{position:absolute;left:60px;width:1000px;height:46px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(110,90,60,.2),rgba(110,90,60,0) 70%)}
   .cz-sp{position:absolute;will-change:transform}
   .cz-sp img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
   .cz-dog,.cz-cat,.cz-girl{transform-origin:50% 100%}
@@ -182,7 +183,7 @@ window.SUPABASE_CONFIG = { url: 'https://ihjvmuagdzjewspuydsu.supabase.co', key:
   @keyframes cz-dogUp{0%{transform:translate(52px,-30px) rotate(-88deg)}60%{transform:translate(14px,-14px) rotate(6deg)}100%{transform:none}}
   @keyframes cz-coinUp{0%{transform:translate(-40px,40px) rotate(-360deg)}100%{transform:none}}
   @keyframes cz-moneyUp{0%{transform:translate(-30px,20px) rotate(10deg)}100%{transform:none}}
-  .cz-puff{position:absolute;width:46px;height:46px;border-radius:50%;background:#fff;border:6px solid #D6E2E9;opacity:0;animation:cz-puff .62s ease-out forwards;pointer-events:none}
+  .cz-puff{position:absolute;width:46px;height:46px;border-radius:50%;background:#fff;border:6px solid #EADFC6;opacity:0;animation:cz-puff .62s ease-out forwards;pointer-events:none}
   @keyframes cz-puff{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(-90px,-26px) scale(1.7)}}
   .cz-fx{position:absolute;pointer-events:none;opacity:0;z-index:4}
   #cz-bubble{font-weight:900;font-size:12px;color:#fff;background:#D76A7E;border:2px solid #fff;border-radius:13px;padding:0 9px 1px;white-space:nowrap;box-shadow:0 2px 0 rgba(53,67,84,.15);transform-origin:50% 100%;line-height:16px}
@@ -1332,20 +1333,29 @@ init();
   if (!lane || !window.requestAnimationFrame) return;
   const GW = 1191, GH = 560;
   const SPR = { dog: [0, 348, 272, 212], cat: [299, 322, 255, 222], girl: [537, 103, 391, 457], money: [961, 164, 230, 157], coin: [921, 0, 264, 165] };
-  const DEC = [['petal0', 12, 8, .27, 54, 34], ['star0', 22, 22, .3, 34, 32], ['star1', 41, 10, .27, 40, 34], ['petal3', 55, 26, .27, 44, 42], ['star3', 70, 12, .27, 36, 38], ['star4', 84, 20, .27, 42, 50], ['petal4', 93, 10, .3, 32, 30]];
+  const DEC = [['petal0', .05, 8, .27, 54, 34], ['star0', .2, 22, .3, 34, 32], ['star1', .4, 10, .27, 40, 34], ['petal3', .55, 26, .27, 44, 42], ['star3', .7, 12, .27, 36, 38], ['star4', .85, 20, .27, 42, 50], ['petal4', .95, 10, .3, 32, 30]];
+  const BGL = [856, 294], BGR = [496, 266];   // 背景兩塊的原始尺寸（左：山丘村莊；右：小村莊）
   const IMG = n => `images/chase/${n}.webp`;
   const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  lane.innerHTML = '<div class="cz-paper">' + DEC.map(([n, px, py, sc, w, h], i) =>
-      `<img class="cz-sc ${n[0] === 's' ? 'cz-star' : 'cz-petal'}" alt="" draggable="false" style="left:${px}%;top:${py}%;width:${Math.round(w * sc)}px;height:${Math.round(h * sc)}px;animation-delay:-${(i * .37).toFixed(2)}s" src="${IMG(n)}">`).join('') + '</div>' +
+  lane.innerHTML = '<div class="cz-paper"><img class="cz-bg" id="cz-bgl" alt="" draggable="false" src="' + IMG('bg-left') + '" style="left:0"><img class="cz-bg" id="cz-bgr" alt="" draggable="false" src="' + IMG('bg-right') + '" style="right:0">' + DEC.map(([n, px, py, sc, w, h], i) =>
+      `<img class="cz-sc ${n[0] === 's' ? 'cz-star' : 'cz-petal'}" alt="" draggable="false" style="left:0;top:${py}%;width:${Math.round(w * sc)}px;height:${Math.round(h * sc)}px;animation-delay:-${(i * .37).toFixed(2)}s" src="${IMG(n)}">`).join('') + '</div>' +
     `<div id="cz-grp" data-s="run" style="width:${GW}px;height:${GH}px"><div class="cz-shadow" style="top:${GH - 34}px"></div>` +
       ['dog', 'cat', 'girl', 'money', 'coin'].map(n => { const [l, t, w, h] = SPR[n]; return `<div class="cz-sp cz-${n}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px"><img alt="" draggable="false" src="${IMG(n)}"></div>`; }).join('') + '</div>' +
     '<div class="cz-fx" id="cz-bubble">哎呀！</div>' + [0, 1, 2].map(i => `<div class="cz-fx cz-dz" id="cz-dz${i}">✦</div>`).join('');
 
+  const bgl = document.getElementById('cz-bgl'), bgr = document.getElementById('cz-bgr'), decs = [...lane.querySelectorAll('.cz-sc')];
   const grp = document.getElementById('cz-grp'), bubble = document.getElementById('cz-bubble'), dz = [0, 1, 2].map(i => document.getElementById('cz-dz' + i));
   let S = 0.08, LW = 300, LH = 50, GBOT = 46, x = 0, dir = 1, mode = 'run', last = 0, visible = true, puffT = 0, timers = [];
   const gw = () => GW * S, xmin = () => 6, xmax = () => Math.max(xmin(), LW - gw() - 6);
-  const fit = () => { LW = lane.clientWidth || LW; LH = lane.clientHeight || LH; GBOT = LH - 4; S = (LH - 7) / GH; };
+  const fit = () => {
+    LW = lane.clientWidth || LW; LH = lane.clientHeight || LH; GBOT = LH - 4; S = (LH - 7) / GH;
+    // 背景：依跑道高度等比例縮放，寬度不夠時再縮小，左右各貼一邊，中間留給角色奔跑
+    const k = Math.min((LH - 8) / BGL[1], LW * .8 / (BGL[0] + BGR[0])), lw = BGL[0] * k, rw = BGR[0] * k;
+    bgl.style.width = lw + 'px'; bgr.style.width = rw + 'px';
+    const span = LW - lw - rw - 16;
+    decs.forEach((e, i) => { const fr = DEC[i][1]; e.style.display = span > 36 ? '' : 'none'; e.style.left = (lw + 8 + fr * (span - DEC[i][4] * DEC[i][3])) + 'px'; });
+  };
   const place = () => { grp.style.transform = `translate(${x - GW * (1 - S) / 2}px,${GBOT - GH * (1 + S) / 2}px) scale(${dir * S},${S})`; };
   const loc = (lx, ly) => ({ x: dir > 0 ? x + lx * S : x + (GW - lx) * S, y: GBOT - (GH - ly) * S });
   const clr = () => { timers.forEach(clearTimeout); timers = []; };

@@ -1,6 +1,6 @@
 // 更新網頁後，把版本號 +1，使用者下次開啟就會換成新版
-const VER = 'ledger-v20';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-64.png', './favicon.ico', './icons/shelf.png', './icons/expense.png', './icons/shopping.png', './icons/settings.png', './icons/friends.png', './icons/account.png', './icons/piggy.png', './images/chase/dog.webp', './images/chase/cat.webp', './images/chase/girl.webp', './images/chase/money.webp', './images/chase/coin.webp', './images/chase/star0.webp', './images/chase/star1.webp', './images/chase/star3.webp', './images/chase/star4.webp', './images/chase/petal0.webp', './images/chase/petal3.webp', './images/chase/petal4.webp'];
+const VER = 'ledger-v21';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-64.png', './favicon.ico', './icons/shelf.png', './icons/expense.png', './icons/shopping.png', './icons/settings.png', './icons/friends.png', './icons/account.png', './icons/piggy.png', './images/chase/dog.webp', './images/chase/cat.webp', './images/chase/girl.webp', './images/chase/money.webp', './images/chase/coin.webp', './images/chase/star0.webp', './images/chase/star1.webp', './images/chase/star3.webp', './images/chase/star4.webp', './images/chase/petal0.webp', './images/chase/petal3.webp', './images/chase/petal4.webp', './images/chase/bg-left.webp', './images/chase/bg-right.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
